@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>李新宇 · 个人简历</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+/* ===== 配色变量：多巴胺色板 ===== */
+:root{
+  --coral:#FF6B6B;   --coral-t:#D93B3B;
+  --amber:#FFB703;   --amber-t:#B87700;
+  --mint:#06D6A0;    --mint-t:#04996F;
+  --sky:#4CC9F0;     --sky-t:#0B7E9E;
+  --violet:#7B61FF;  --violet-t:#5333EA;
+  --pink:#FF5DA2;    --pink-t:#D62C79;
+  --ink:#2A2138;     --ink-2:#5B5470;
+  --cream:#FFF8F0;
+  --font:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--cream);
+  background-image:
+    radial-gradient(circle at 8% 6%, rgba(255,107,107,.22), transparent 40%),
+    radial-gradient(circle at 92% 12%, rgba(76,201,240,.22), transparent 42%),
+    radial-gradient(circle at 82% 92%, rgba(255,183,3,.22), transparent 40%),
+    radial-gradient(circle at 12% 88%, rgba(6,214,160,.20), transparent 40%);
+  background-attachment:fixed;
+  padding:34px 16px 48px;
+  line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== 主纸张 ===== */
+.sheet{
+  width:100%; max-width:920px; margin:0 auto;
+  background:#fff; border-radius:22px;
+  box-shadow:0 22px 60px rgba(42,33,56,.13), 0 2px 0 rgba(255,255,255,.6) inset;
+  overflow:hidden;
+}
+.ribbon{height:9px;background:linear-gradient(90deg,var(--coral),var(--amber) 22%,var(--mint) 45%,var(--sky) 68%,var(--violet) 86%,var(--pink))}
+.pad{padding:30px 34px 34px}
+
+/* ===== 头部：姓名 + 照片 ===== */
+table.hero{width:100%;border-collapse:collapse}
+table.hero td{vertical-align:top;padding:0}
+.hd-left{padding-right:20px !important}
+h1{
+  margin:0;font-size:40px;line-height:1.15;letter-spacing:4px;font-weight:900;
+  background:linear-gradient(96deg,var(--coral),var(--violet) 58%,var(--sky));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.subline{margin:9px 0 0;font-size:14.5px;color:var(--ink-2);font-weight:500}
+.badge{
+  display:inline-block;margin-left:10px;padding:2px 12px;border-radius:999px;
+  font-size:12.5px;font-weight:700;color:#fff;letter-spacing:0;
+  background:linear-gradient(90deg,var(--coral),var(--pink));
+  vertical-align:2px;
+}
+.contacts{margin-top:14px;font-size:13.2px;color:var(--ink-2)}
+.chip{
+  display:inline-block;margin:0 8px 8px 0;padding:5px 12px;border-radius:10px;
+  background:#FFF3F3;border:1px solid #FFD9D9;color:var(--coral-t);font-size:12.8px;font-weight:500;
+  max-width:100%;white-space:normal;
+}
+.chip.b{background:#F1F6FF;border-color:#D8E6FF;color:#2E63C8}
+.chip.c{background:#EAFBF6;border-color:#CBF3E6;color:var(--mint-t)}
+.chip.d{background:#F4F0FF;border-color:#E2D8FF;color:var(--violet-t)}
+
+.photo{width:132px;text-align:right}
+.photo .frame{
+  display:inline-block;padding:5px;border-radius:18px;background:#fff;
+  box-shadow:0 0 0 3px var(--amber), 9px 9px 0 rgba(76,201,240,.55);
+}
+.photo img{display:block;width:116px;height:155px;object-fit:cover;border-radius:12px}
+
+hr.div{border:0;height:2px;margin:22px 0 20px;
+  background:linear-gradient(90deg,var(--coral),var(--amber),var(--mint),var(--sky),transparent)}
+
+/* ===== 两栏版式（表格） ===== */
+table.layout{width:100%;border-collapse:separate;border-spacing:0}
+table.layout > tbody > tr > td{vertical-align:top;padding:0}
+.side{width:302px;padding-right:22px !important}
+.main{padding-left:22px !important;border-left:2px dashed #EFE7DC}
+
+/* ===== 区块通用 ===== */
+.block{margin-bottom:20px}
+.block:last-child{margin-bottom:0}
+h2.title{
+  margin:0 0 11px;font-size:14.5px;font-weight:900;letter-spacing:2px;
+  display:flex;align-items:center;gap:9px;color:var(--ink);
+}
+h2.title .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto;display:inline-block;box-shadow:0 0 0 4px rgba(0,0,0,.04)}
+h2.title .line{flex:1 1 auto;height:2px;border-radius:2px;background:currentColor;opacity:.16;display:inline-block}
+
+/* ===== 表格排版 ===== */
+table.tb{width:100%;border-collapse:separate;border-spacing:0;font-size:13.2px;
+  border-radius:12px;overflow:hidden;border:1px solid #F0EAE2;table-layout:fixed}
+table.tb th,table.tb td{padding:8px 11px;text-align:left;vertical-align:top;border-bottom:1px solid #F4EFE8}
+table.tb tr:last-child th,table.tb tr:last-child td{border-bottom:0}
+table.tb th{font-weight:500;width:78px;white-space:nowrap;background:#FBFAF8;color:var(--ink-2)}
+table.tb td{color:var(--ink);background:#fff}
+table.tb tr:nth-child(even) td{background:#FEFCFA}
+
+/* 每种颜色一套表格皮肤 */
+.k-coral th{background:#FFF1EF;color:var(--coral-t)}
+.k-mint th{background:#EBFBF5;color:var(--mint-t)}
+.k-amber th{background:#FFF7E3;color:var(--amber-t)}
+.k-violet th{background:#F2EFFF;color:var(--violet-t)}
+.k-sky th{background:#EAF8FD;color:var(--sky-t)}
+.k-pink th{background:#FFEEF6;color:var(--pink-t)}
+
+/* 基本信息表：标签窄、值宽 */
+table.info th{width:64px}
+
+/* ===== 技能条 ===== */
+table.skills{width:100%;border-collapse:collapse;font-size:13px}
+table.skills td{padding:6px 0;vertical-align:middle}
+table.skills td.nm{width:96px;font-weight:500;color:var(--ink)}
+.bar{display:block;height:9px;border-radius:999px;background:#F2EDE6;overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:999px}
+.b1{width:90%;background:linear-gradient(90deg,var(--coral),#FF9A6B)}
+.b2{width:85%;background:linear-gradient(90deg,var(--amber),#FFD166)}
+.b3{width:66%;background:linear-gradient(90deg,var(--mint),#5CE7C0)}
+.b4{width:58%;background:linear-gradient(90deg,var(--sky),#8ADCF5)}
+.b5{width:52%;background:linear-gradient(90deg,var(--violet),#A794FF)}
+.pct{width:38px;text-align:right;font-size:12px;color:var(--ink-2)}
+
+/* ===== 教育 / 项目 条目 ===== */
+table.item{width:100%;border-collapse:collapse;font-size:13.2px}
+table.item td{padding:0;vertical-align:top}
+table.item .when{width:112px;color:var(--violet-t);font-weight:700;white-space:nowrap;font-size:12.6px}
+table.item .what{font-weight:700}
+table.item .where{color:var(--ink-2)}
+ul.pts{margin:7px 0 0;padding-left:18px}
+ul.pts li{margin-bottom:4px}
+ul.pts li::marker{color:var(--sky)}
+
+/* 项目卡片 */
+.card{border:1px solid #EDF6FA;border-radius:14px;padding:13px 15px;background:#FCFEFF;margin-bottom:12px}
+.card:last-child{margin-bottom:0}
+.card .hd{font-size:14px;font-weight:700;margin-bottom:2px}
+.card .tag{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:var(--sky);
+  border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:2px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:13.1px;color:#3C3550}
+.card ul li{margin-bottom:3px}
+
+/* 自我评价 */
+.quote{
+  background:linear-gradient(135deg,#FFF0F7,#FFF9F0);
+  border-left:5px solid var(--pink);border-radius:0 12px 12px 0;
+  padding:13px 15px;font-size:13.2px;color:#463A55;
+}
+.quote p{margin:0 0 6px}
+.quote p:last-child{margin:0}
+
+footer{margin-top:24px;padding-top:12px;border-top:1px dashed #EDE4D8;
+  font-size:11.8px;color:#A99F92;display:flex;justify-content:space-between;gap:12px}
+footer .rainbow{letter-spacing:3px;color:var(--coral)}
+footer .rainbow b:nth-child(1){color:var(--coral)}
+footer .rainbow b:nth-child(2){color:var(--amber)}
+footer .rainbow b:nth-child(3){color:var(--mint)}
+footer .rainbow b:nth-child(4){color:var(--sky)}
+footer .rainbow b:nth-child(5){color:var(--violet)}
+
+/* ===== 响应式 ===== */
+@media (max-width:760px){
+  body{padding:16px 10px 28px;overflow-x:hidden}
+  .pad{padding:22px 18px 26px}
+  h1{font-size:30px;letter-spacing:2px}
+  table.hero,table.hero > tbody,table.hero > tr{display:block;width:100%}
+  table.hero > tbody > tr > td{display:block;width:100%;padding:0 !important}
+  .photo{text-align:left;margin:16px 0 6px}
+  table.layout,table.layout > tbody,table.layout > tbody > tr{display:block;width:100%}
+  table.layout > tbody > tr > td{display:block;width:100%;padding:0 !important}
+  .side{padding:0 0 18px 0 !important;width:auto !important;border-bottom:2px dashed #EFE7DC;margin-bottom:18px}
+  .main{padding:0 !important;width:auto !important;border-left:0}
+  footer{display:block;text-align:center}
+}
+
+/* ===== 打印：A4 一页 ===== */
+@page{size:A4;margin:0}
+@media print{
+  html{zoom:.78;background:#fff}
+  body{width:920px;margin:0 auto;padding:0;background:#fff}
+  .sheet{width:920px;max-width:920px;margin:0;border-radius:0;box-shadow:none}
+  .quote,.card,.block{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="ribbon"></div>
+  <div class="pad">
+
+    <!-- ===== 头部：姓名 / 求职意向 / 联系方式 / 照片 ===== -->
+    <table class="hero">
+      <tr>
+        <td class="hd-left">
+          <h1>李新宇</h1>
+          <p class="subline">
+            <span>求职意向：前端开发工程师（实习）</span><span class="badge">大一 · 可实习</span>
+          </p>
+          <div class="contacts">
+            <span class="chip">📍 辽宁 · 沈阳</span>
+            <span class="chip b">📱 152-3522-1933</span>
+            <span class="chip c">✉️ 3359373309@qq.com</span>
+            <span class="chip b">🎓 沈阳理工大学</span>
+          </div>
+        </td>
+        <td class="photo">
+          <span class="frame"><img src="assets/白底照片.jpg" alt="李新宇证件照"></span>
+        </td>
+      </tr>
+    </table>
+
+    <hr class="div">
+
+    <!-- ===== 两栏正文 ===== -->
+    <table class="layout">
+      <tr>
+        <!-- ---------- 左栏 ---------- -->
+        <td class="side">
+
+          <!-- 基本信息 -->
+          <div class="block">
+            <h2 class="title">
+              <span class="dot" style="background:var(--coral)"></span><span>基本信息</span>
+              <span class="line" style="color:var(--coral)"></span>
+            </h2>
+            <table class="tb info k-coral">
+              <tr><th><span>年龄</span></th><td><span>18 岁</span></td></tr>
+              <tr><th><span>政治面貌</span></th><td><span>共青团员</span></td></tr>
+              <tr><th><span>学校</span></th><td><span>沈阳理工大学</span></td></tr>
+              <tr><th><span>专业</span></th><td><span>智能无人系统技术</span></td></tr>
+              <tr><th><span>学历</span></th><td><span>本科 · 大一在读</span></td></tr>
+              <tr><th><span>到岗时间</span></th><td><span>寒暑假全职，学期内兼职</span></td></tr>
+              <tr><th><span>现居</span></th><td><span>沈阳市浑南区</span></td></tr>
+            </table>
+          </div>
+
+          <!-- 专业技能 -->
+          <div class="block">
+            <h2 class="title">
+              <span class="dot" style="background:var(--mint)"></span><span>专业技能</span>
+              <span class="line" style="color:var(--mint)"></span>
+            </h2>
+            <table class="skills">
+              <tr><td class="nm"><span>HTML5</span></td><td><span class="bar"><i class="b1"></i></span></td><td class="pct"><span>熟练</span></td></tr>
+              <tr><td class="nm"><span>CSS3</span></td><td><span class="bar"><i class="b2"></i></span></td><td class="pct"><span>熟练</span></td></tr>
+              <tr><td class="nm"><span>JavaScript</span></td><td><span class="bar"><i class="b3"></i></span></td><td class="pct"><span>掌握</span></td></tr>
+              <tr><td class="nm"><span>Git</span></td><td><span class="bar"><i class="b4"></i></span></td><td class="pct"><span>了解</span></td></tr>
+              <tr><td class="nm"><span>Photoshop</span></td><td><span class="bar"><i class="b5"></i></span></td><td class="pct"><span>了解</span></td></tr>
+            </table>
+            <table class="tb k-mint" style="margin-top:11px">
+              <tr><th><span>页面能力</span></th><td><span>语义化标签、表格与列表组织内容，能独立完成静态页面</span></td></tr>
+              <tr><th><span>适配能力</span></th><td><span>Flex 布局 + 媒体查询，手机 / 电脑双端排版不错位</span></td></tr>
+              <tr><th><span>工具链</span></th><td><span>VS Code、Chrome DevTools、Git 基础命令</span></td></tr>
+            </table>
+          </div>
+
+          <!-- 发展方向 -->
+          <div class="block">
+            <h2 class="title">
+              <span class="dot" style="background:var(--violet)"></span><span>发展方向</span>
+              <span class="line" style="color:var(--violet)"></span>
+            </h2>
+            <div>
+              <span class="chip">前端开发</span>
+              <span class="chip b">页面重构</span>
+              <span class="chip c">交互细节</span>
+              <span class="chip d">无人系统地面站界面</span>
+            </div>
+          </div>
+
+        </td>
+
+        <!-- ---------- 右栏 ---------- -->
+        <td class="main">
+
+          <!-- 教育背景 -->
+          <div class="block">
+            <h2 class="title">
+              <span class="dot" style="background:var(--violet)"></span><span>教育背景</span>
+              <span class="line" style="color:var(--violet)"></span>
+            </h2>
+            <table class="tb k-violet">
+              <tr>
+                <th><span>时间</span></th>
+                <td><span>2026.09 — 2030.06　全日制本科</span></td>
+              </tr>
+              <tr>
+                <th><span>学校</span></th>
+                <td><span><b>沈阳理工大学</b>　装备工程学院</span></td>
+              </tr>
+              <tr>
+                <th><span>专业</span></th>
+                <td><span>智能无人系统技术（工学）</span></td>
+              </tr>
+              <tr>
+                <th><span>主修课程</span></th>
+                <td><span>HTML/CSS 网页设计、程序设计基础、数据结构、数据库原理、单片机原理与应用</span></td>
+              </tr>
+              <tr>
+                <th><span>在校表现</span></th>
+                <td><span>成绩排名专业前 15%，网页设计课程作业被老师选为范例</span></td>
+              </tr>
+              <tr>
+                <th><span>获奖</span></th>
+                <td><span>2026 年校网页设计大赛 · 三等奖</span></td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- 项目经历 -->
+          <div class="block">
+            <h2 class="title">
+              <span class="dot" style="background:var(--sky)"></span><span>项目经历</span>
+              <span class="line" style="color:var(--sky)"></span>
+            </h2>
+
+            <div class="card">
+              <div class="hd"><span>校园二手交易页面</span><span class="tag">个人练习</span><span style="float:right;font-size:12px;color:#8A93A6;font-weight:400">2026.11</span></div>
+              <ul>
+                <li>用 HTML + CSS 手写首页与商品详情页，未使用任何框架或模板</li>
+                <li>用表格与列表组织商品价格、成色、联系方式，图片与链接完善展示</li>
+                <li>媒体查询适配手机端，交付前自查：无乱码、链接可点击、窄屏不错位</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="hd"><span>个人简历网页（本页）</span><span class="tag">课程作业</span><span style="float:right;font-size:12px;color:#8A93A6;font-weight:400">2026.12</span></div>
+              <ul>
+                <li>整页由表格完成排版：头部信息表 + 双栏布局表 + 各分区信息表</li>
+                <li>多巴胺配色体系（珊瑚、琥珀、薄荷、天蓝、紫、粉）用 CSS 变量统一管理</li>
+                <li>打印样式适配 A4，一页成稿；窄屏自动降级为单栏</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- 自我评价 -->
+          <div class="block">
+            <h2 class="title">
+              <span class="dot" style="background:var(--pink)"></span><span>自我评价</span>
+              <span class="line" style="color:var(--pink)"></span>
+            </h2>
+            <div class="quote">
+              <p>做事细致，愿意为一个像素的间距反复调整，交付前一定自己先在不同浏览器里跑一遍。</p>
+              <p>上手新知识快，遇到不懂的标签和属性习惯先查文档再动手，写过的代码会顺手加上注释。</p>
+              <p>专业是智能无人系统，对"硬件 + 界面"的结合很感兴趣，希望从静态页面做起，逐步补齐 JavaScript 与工程化能力。</p>
+            </div>
+          </div>
+
+        </td>
+      </tr>
+    </table>
+
+    <footer>
+      <span class="rainbow"><b>■</b><b>■</b><b>■</b><b>■</b><b>■</b></span>
+      <span>本简历由 HTML + CSS 手写而成 · 更新于 2026 年 12 月</span>
+    </footer>
+
+  </div>
+</div>
+</body>
+</html>
