@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust 语言入门课件 · 从语法到项目实战</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+:root{
+  --paper:#fbf9f5; --paper2:#ffffff; --ink:#191b20; --ink2:#4c525e; --muted:#7b8290;
+  --line:#e7e2d8; --rust:#ff2e93; --rust-l:#ffe5f2; --teal:#0e7490; --teal-l:#e0f7fc;
+  --amber:#d97706; --amber-l:#fdf5e6; --code:#16181e;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans SC",system-ui,-apple-system,"Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:16px;line-height:1.85;-webkit-font-smoothing:antialiased;
+}
+a{color:var(--rust)}
+h1,h2,h3,h4{font-family:"Noto Serif SC",Georgia,"Songti SC",serif;line-height:1.35;color:#111318}
+p{margin:.7em 0}
+ul,ol{padding-left:1.3em;margin:.6em 0}
+li{margin:.3em 0}
+strong{font-weight:700;color:#0f1116}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+
+/* ---------- 顶栏 ---------- */
+.topbar{position:sticky;top:0;z-index:60;background:rgba(251,249,245,.93);
+  backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:9px 22px;position:relative}
+.brand{font-family:"Noto Serif SC",Georgia,serif;font-weight:700;font-size:15.5px;letter-spacing:.01em;white-space:nowrap}
+.brand em{font-style:normal;color:var(--rust)}
+.topnav{margin-left:auto;display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.topnav a{font-size:13.5px;color:var(--ink2);text-decoration:none;padding:5px 10px;border-radius:7px;white-space:nowrap}
+.topnav a:hover{background:#fff;color:var(--rust)}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--rust);transition:width .1s linear}
+
+/* ---------- 版式 ---------- */
+.shell{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:236px minmax(0,1fr);gap:46px;padding:0 22px}
+aside{position:sticky;top:64px;align-self:start;height:calc(100vh - 74px);overflow-y:auto;padding:28px 0 48px;scrollbar-width:thin}
+aside::-webkit-scrollbar{width:6px}
+aside::-webkit-scrollbar-thumb{background:#e0dacd;border-radius:3px}
+.side-title{font-size:11.5px;letter-spacing:.16em;color:var(--muted);margin:0 0 10px;padding-left:10px;text-transform:uppercase}
+aside a{display:block;padding:6px 10px;border-radius:8px;font-size:13.4px;color:var(--ink2);
+  text-decoration:none;border-left:2px solid transparent;transition:.15s}
+aside a i{font-style:normal;color:#9a8fa0;font-variant-numeric:tabular-nums;margin-right:7px;font-size:12px}
+aside a:hover{background:#fff;color:var(--ink)}
+aside a.active{background:#fff;color:var(--rust);border-left-color:var(--rust);font-weight:600;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+main{min-width:0;padding:30px 0 100px}
+
+/* ---------- 封面 ---------- */
+.hero{padding:46px 0 30px;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:40px;align-items:center}
+.kicker{font-size:12.5px;letter-spacing:.2em;color:var(--rust);font-weight:700;margin:0 0 12px}
+.hero h1{font-size:clamp(30px,3.6vw,44px);margin:0 0 16px;letter-spacing:-.015em}
+.hero .lead{font-size:16.5px;color:var(--ink2);margin:0;max-width:35em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 13px;font-size:13px;color:var(--ink2)}
+.chip b{color:var(--rust);font-weight:700}
+.win{background:#14161b;border-radius:13px;overflow:hidden;box-shadow:0 22px 45px -30px rgba(20,16,10,.7);border:1px solid #242832}
+.win-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#1c1f27;border-bottom:1px solid #262b35}
+.win-bar i{width:9px;height:9px;border-radius:50%;background:#3b414e;display:block}
+.win-bar i:first-child{background:#e0654b}.win-bar i:nth-child(2){background:#d8a13c}.win-bar i:nth-child(3){background:#57a86a}
+.win-bar span{margin-left:6px;font:11.5px/1 ui-monospace,Consolas,monospace;color:#7c8798}
+.win pre{margin:0;padding:16px 16px 18px;font:12.4px/1.85 ui-monospace,"Cascadia Code",Consolas,monospace;color:#dfe3ea;white-space:pre-wrap;overflow-wrap:anywhere}
+.win .p{color:#7fd1c2}.win .c{color:#e6e6e6}.win .g{color:#a8d98a}.win .o{color:#f2c063}.win .d{color:#6f7a8c}
+
+/* ---------- 目录 ---------- */
+.block-title{font-family:"Noto Serif SC",Georgia,serif;font-size:20px;margin:38px 0 4px;font-weight:700}
+.block-sub{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:2px 14px}
+.toc a{display:block;padding:9px 11px;border-radius:9px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.5}
+.toc a:hover{background:#fff;box-shadow:0 0 0 1px var(--line)}
+.toc a b{color:var(--rust);font-variant-numeric:tabular-nums;margin-right:8px;font-weight:700;font-size:12.5px}
+.toc a span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.mobile-toc{display:none;margin:22px 0 6px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 14px}
+.mobile-toc summary{font-size:14px;font-weight:600;padding:11px 0;cursor:pointer;color:var(--ink2)}
+.mobile-toc ol{margin:0 0 12px;padding-left:1.4em;font-size:14px}
+.mobile-toc ol a{text-decoration:none;color:var(--ink2)}
+
+/* ---------- 章节 ---------- */
+section.ch{padding-top:54px;scroll-margin-top:76px}
+.ch-head{display:flex;align-items:baseline;gap:12px;margin-bottom:2px}
+.ch-no{font-family:"Noto Serif SC",Georgia,serif;font-size:13px;font-weight:700;color:#fff;background:var(--rust);
+  border-radius:6px;padding:2px 8px;letter-spacing:.04em;flex:none;transform:translateY(-2px)}
+h2.sec{font-size:clamp(22px,2.3vw,28px);margin:0;letter-spacing:-.01em}
+.sec-note{font-size:13.5px;color:var(--muted);margin:6px 0 20px;padding-left:2px}
+h3{font-size:17px;margin:1.9em 0 .55em;font-weight:700}
+h3::before{content:"";display:inline-block;width:3px;height:14px;background:var(--rust);border-radius:2px;margin-right:9px;transform:translateY(1px)}
+
+/* ---------- 提示框 ---------- */
+.note,.warn,.key{border-radius:12px;padding:13px 17px;margin:18px 0;font-size:15px;border:1px solid}
+.note{background:var(--teal-l);border-color:#d0e8e2;color:#0b3f38}
+.note b{color:var(--teal)}
+.warn{background:var(--amber-l);border-color:#efdcb9;color:#5b3a06}
+.warn b{color:var(--amber)}
+.key{background:var(--rust-l);border-color:#f6d7c3;color:#7a2c08}
+.key b{color:var(--rust)}
+.note p,.warn p,.key p{margin:.3em 0}
+
+/* ---------- 代码 ---------- */
+figure.codeblock{margin:16px 0;border-radius:13px;overflow:hidden;background:var(--code);
+  box-shadow:0 16px 30px -26px rgba(10,10,10,.8)}
+figure.codeblock figcaption{display:flex;align-items:center;gap:9px;padding:8px 13px;background:#1d2028;
+  border-bottom:1px solid #262b35;font:12px/1.2 ui-monospace,Consolas,monospace;color:#9aa3b2}
+figure.codeblock figcaption .dot{width:7px;height:7px;border-radius:50%;background:#4a5364}
+figure.codeblock figcaption .fname{color:#c9d1e0;letter-spacing:.02em}
+figure.codeblock figcaption .lang{margin-left:auto;color:#5f6a7d;letter-spacing:.14em;font-size:10.5px}
+button.copy{background:transparent;border:1px solid #333a47;color:#9aa3b2;border-radius:6px;
+  padding:3px 9px;font-size:11px;cursor:pointer;font-family:inherit;transition:.15s}
+button.copy:hover{color:#fff;border-color:#5a6478;background:#242833}
+figure.codeblock pre{margin:0;padding:15px 17px;overflow-x:auto;font:13.4px/1.78 ui-monospace,"Cascadia Code",Consolas,monospace;
+  color:#dfe3ea;tab-size:4;-webkit-overflow-scrolling:touch}
+figure.codeblock code{font:inherit;white-space:pre}
+.t-kw{color:#ff9d6b}.t-ty{color:#7fd1c2}.t-fn{color:#8fb8ff}.t-mc{color:#f0a6d6}
+.t-st{color:#a8d98a}.t-ch{color:#d9c48c}.t-nu{color:#f2c063}.t-cm{color:#6b7688;font-style:italic}
+.t-at{color:#c5a4ff}
+
+/* ---------- 输出 ---------- */
+figure.outblock{margin:14px 0 22px}
+.out-cap{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.out-cap::before{content:"";width:6px;height:6px;border-radius:50%;background:#7cae6a}
+pre.out{margin:0;background:#f4f1e9;border:1px solid var(--line);border-radius:11px;padding:13px 16px;
+  overflow-x:auto;font:13px/1.8 ui-monospace,"Cascadia Code",Consolas,monospace;color:#2b303b;white-space:pre}
+pre.out .err{color:#b3261e;font-weight:700}
+pre.out .hint{color:#0e7490}
+pre.out .caret{color:#dc2626}
+pre.out .path{color:#6b7280}
+pre.out .num{color:#d97706}
+pre.term{margin:0;background:#14161b;border:1px solid #242832;border-radius:11px;padding:14px 16px;
+  overflow-x:auto;font:13px/1.8 ui-monospace,"Cascadia Code",Consolas,monospace;color:#e3e7ee;white-space:pre}
+pre.term .p{color:#7fd1c2}
+pre.term .cmd{color:#e8eaf0}
+pre.term .out{color:#c9d1e0}
+pre.term .dim{color:#8b95a6}
+
+/* ---------- 表格 ---------- */
+.table-wrap{overflow-x:auto;margin:18px 0}
+table{width:100%;border-collapse:collapse;font-size:14.4px;background:#fff;
+  border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid #efeade;vertical-align:top;line-height:1.65}
+th{background:#fff2f9;font-weight:700;color:#3d434e;font-size:13.4px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td code,th code{background:#f3eee4;border:1px solid #e9e2d3;border-radius:5px;padding:0 4px;
+  font:.9em ui-monospace,Consolas,monospace;color:#a3164f}
+code.inline{background:#f1ece2;border:1px solid #e6dfd0;border-radius:5px;padding:1px 5px;
+  font:.88em ui-monospace,Consolas,monospace;color:#a3164f;white-space:nowrap}
+p code,li code,.note code,.warn code,.key code,.lead-in code,.steps code,figcaption code{
+  background:#f1ece2;border:1px solid #e6dfd0;border-radius:5px;padding:1px 5px;
+  font:.87em ui-monospace,Consolas,monospace;color:#a3164f;word-break:break-word}
+
+/* ---------- 图示 ---------- */
+figure.diagram{margin:22px 0;padding:16px 16px 12px;background:#fff;border:1px solid var(--line);border-radius:14px}
+figure.diagram svg{display:block;width:100%;height:auto}
+figure.diagram figcaption{margin-top:8px;font-size:12.8px;color:var(--muted);text-align:center}
+figure.diagram svg text{font-family:"Noto Sans SC",system-ui,sans-serif}
+
+/* ---------- 其它 ---------- */
+.lead-in{font-size:16.5px;color:#33383f;margin:.2em 0 1em;border-left:3px solid #f0d9c9;padding-left:14px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.kv div{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.kv b{display:block;font-family:"Noto Serif SC",Georgia,serif;font-size:18px;color:var(--rust)}
+.kv span{font-size:12.8px;color:var(--muted)}
+.checklist{list-style:none;padding-left:0}
+.checklist li{padding-left:26px;position:relative;margin:.5em 0}
+.checklist li::before{content:"✓";position:absolute;left:0;top:0;color:var(--teal);font-weight:700}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps li{counter-increment:s;position:relative;padding-left:34px;margin:.7em 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:22px;height:22px;border-radius:50%;
+  background:var(--rust-l);color:var(--rust);font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;border:1px solid #f2d3bf}
+footer{border-top:1px solid var(--line);margin-top:70px;padding:26px 0 40px;font-size:13px;color:var(--muted)}
+
+@media(max-width:980px){
+  .shell{grid-template-columns:1fr;gap:0}
+  aside{display:none}
+  .hero-grid{grid-template-columns:1fr}
+  .win{display:none}
+  .mobile-toc{display:block}
+  main{padding-top:18px}
+  .hero{padding-top:30px}
+  .toc{grid-template-columns:1fr 1fr}
+}
+@media(max-width:700px){
+  code.inline,p code,li code,td code,.note code,.warn code,.key code{white-space:normal;overflow-wrap:anywhere}
+  .toc{display:none}
+}
+@media(max-width:560px){
+  body{font-size:15.4px}
+  .toc{grid-template-columns:1fr}
+  .topnav a:nth-child(n+3){display:none}
+  figure.codeblock pre{font-size:12.4px}
+}
+
+/* ================= 多巴胺配色 ================= */
+:root{
+  --paper:#fffcf6;
+  --ink:#14161f;
+  --ink2:#4b5060;
+  --muted:#7d8394;
+  --line:#f1e6ee;
+  --rust:#ff2e93;
+  --rust-l:#ffe5f2;
+  --teal:#0f9ba8;
+  --teal-l:#e2f8fa;
+  --amber:#ef8b00;
+  --amber-l:#fff4e0;
+  --code:#191325;
+}
+body{
+  background:
+    radial-gradient(860px 360px at 102% -4%, #ffe6f3 0%, rgba(255,230,243,0) 68%),
+    radial-gradient(720px 320px at -8% 3%, #dff7fc 0%, rgba(223,247,252,0) 66%),
+    radial-gradient(700px 340px at 50% 102%, #fff8d8 0%, rgba(255,248,216,0) 70%),
+    var(--paper);
+  background-attachment:fixed;
+}
+.topbar{background:rgba(255,252,246,.94);box-shadow:0 1px 0 var(--line),0 10px 30px -26px #000}
+.progress{background:linear-gradient(90deg,#ff2e93,#ff7a00,#f5b700,#22c55e,#06b6d4,#8b5cf6);height:3px}
+.kicker{color:#c2185b}
+.brand em{color:#ff2e93}
+
+/* 章节主色 */
+.ch{--acc:#ff2e93;--acc-l:#ffe5f2;--acc-d:#c2185b}
+.ch.c2{--acc:#ff7a00;--acc-l:#ffefdd;--acc-d:#b45309}
+.ch.c3{--acc:#8b5cf6;--acc-l:#f0e9ff;--acc-d:#6d28d9}
+.ch.c4{--acc:#06b6d4;--acc-l:#e0f7fc;--acc-d:#0e7490}
+.ch.c5{--acc:#22c55e;--acc-l:#e3fbea;--acc-d:#15803d}
+.ch.c6{--acc:#f5b700;--acc-l:#fff7d9;--acc-d:#8a6200}
+
+/* hero */
+.hero{
+  padding:40px 26px 32px;border-bottom:none;margin-bottom:6px;border-radius:22px;
+  background:
+    radial-gradient(560px 230px at 2% -6%, #ffd9ec 0%, rgba(255,217,236,0) 74%),
+    radial-gradient(540px 210px at 68% -14%, #d2f2fb 0%, rgba(210,242,251,0) 72%),
+    radial-gradient(500px 250px at 102% 98%, #fff0bd 0%, rgba(255,240,189,0) 74%),
+    linear-gradient(#fffdf9,#fffdf9) padding-box,
+    linear-gradient(90deg,#ff2e93,#ff7a00,#f5b700,#22c55e,#06b6d4,#8b5cf6) border-box;
+  border:2px solid transparent;
+  box-shadow:0 26px 54px -46px #ff2e93;
+}
+.hl{font-style:normal;background:linear-gradient(180deg,rgba(255,46,147,0) 60%,#ffd2e7 60%,#ffd2e7 94%,rgba(255,46,147,0) 94%);padding:0 5px;border-radius:3px}
+.chip{border-width:1px;box-shadow:0 6px 14px -12px rgba(0,0,0,.5)}
+.chip:nth-child(6n+1){background:#ffe5f2;border-color:#ffb0d3;color:#7a2148}
+.chip:nth-child(6n+2){background:#ffefdd;border-color:#ffc48a;color:#7a4413}
+.chip:nth-child(6n+3){background:#f0e9ff;border-color:#c8b4ff;color:#4c2d8f}
+.chip:nth-child(6n+4){background:#e0f7fc;border-color:#8edbe9;color:#0d5566}
+.chip:nth-child(6n+5){background:#e3fbea;border-color:#8fe0ab;color:#14663a}
+.chip:nth-child(6n+6){background:#fff7d9;border-color:#efd06d;color:#6e4f00}
+.chip:nth-child(6n+1) b{color:#c2185b}
+.chip:nth-child(6n+2) b{color:#b45309}
+.chip:nth-child(6n+3) b{color:#6d28d9}
+.chip:nth-child(6n+4) b{color:#0e7490}
+.chip:nth-child(6n+5) b{color:#15803d}
+.chip:nth-child(6n+6) b{color:#8a6200}
+
+/* 章节标题 */
+.ch-head{border-bottom:2px solid var(--acc-l);padding-bottom:8px;margin-bottom:16px}
+.ch-no{background:var(--acc-d);box-shadow:0 8px 18px -12px var(--acc)}
+h3::before{background:var(--acc);width:4px;border-radius:3px}
+h3{color:#171923}
+
+/* 提示框 */
+.key{background:var(--acc-l);border-color:var(--acc)}
+.key b{color:var(--acc-d)}
+.note{background:#e6f9fb;border-color:#8edbe9;color:#0b4a53}
+.note b{color:#0e7490}
+.warn{background:#fff4e0;border-color:#ffc48a;color:#6b3d06}
+.warn b{color:#b45309}
+
+/* 代码与输出 */
+figure.codeblock{border-color:#2b2140;box-shadow:0 16px 32px -28px #2b2140}
+figure.codeblock figcaption{border-bottom-color:#332a4a}
+pre.out{background:var(--acc-l);border:1px solid var(--acc);border-left:4px solid var(--acc);color:#241a2a}
+pre.out .hint{color:var(--acc-d)}
+pre.out .path{color:#6b6478}
+figure.diagram{border-color:var(--acc-l);box-shadow:0 12px 28px -26px var(--acc)}
+figure.diagram figcaption b{color:var(--acc-d)}
+
+/* 目录与侧栏 */
+.block-title{position:relative}
+.block-title::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff2e93;margin-right:9px;vertical-align:2px}
+.toc a:hover{background:#fff6fb;box-shadow:0 0 0 1px #ffd2e7}
+.toc a:nth-of-type(6n+1) b{color:#c2185b}
+.toc a:nth-of-type(6n+2) b{color:#b45309}
+.toc a:nth-of-type(6n+3) b{color:#6d28d9}
+.toc a:nth-of-type(6n+4) b{color:#0e7490}
+.toc a:nth-of-type(6n+5) b{color:#15803d}
+.toc a:nth-of-type(6n+6) b{color:#8a6200}
+aside a:nth-of-type(6n+1) i{color:#ff2e93}
+aside a:nth-of-type(6n+2) i{color:#ff7a00}
+aside a:nth-of-type(6n+3) i{color:#8b5cf6}
+aside a:nth-of-type(6n+4) i{color:#06b6d4}
+aside a:nth-of-type(6n+5) i{color:#22c55e}
+aside a:nth-of-type(6n+6) i{color:#e0a000}
+aside a:hover{background:#fff6fb}
+aside a.active{background:linear-gradient(90deg,#ffe5f2 0%,#fff7fb 82%);color:#c2185b;border-left-color:#ff2e93}
+
+/* 表格 */
+th{background:#ffeaf4;color:#5a1a38;border-bottom:1px solid #ffd0e4}
+td{border-bottom:1px solid #f6ecf3}
+tbody tr:nth-child(even){background:#fffafd}
+td code,th code{background:#fff0f7;border:1px solid #ffd7e8;color:#a1164f}
+::selection{background:#ffd2e7;color:#2a0d1c}
+
+/* SVG 图示配色同步 */
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">Rust <em>入门课件</em></div>
+    <nav class="topnav">
+      <a href="#toc">目录</a>
+      <a href="#ch03">第一个程序</a>
+      <a href="#ch09">所有权</a>
+      <a href="#ch16">项目实战</a>
+      <a href="#ch18">速查表</a>
+    </nav>
+    <div class="progress" id="progress"></div>
+  </div>
+</div>
+
+<div class="shell">
+  <aside>
+    <p class="side-title">章节</p>
+        <a href="#ch01"><i>01</i>认识 Rust</a>
+    <a href="#ch02"><i>02</i>环境搭建</a>
+    <a href="#ch03"><i>03</i>第一个程序</a>
+    <a href="#ch04"><i>04</i>Cargo 工程</a>
+    <a href="#ch05"><i>05</i>变量与可变性</a>
+    <a href="#ch06"><i>06</i>数据类型</a>
+    <a href="#ch07"><i>07</i>函数与表达式</a>
+    <a href="#ch08"><i>08</i>控制流</a>
+    <a href="#ch09"><i>09</i>所有权</a>
+    <a href="#ch10"><i>10</i>借用与引用</a>
+    <a href="#ch11"><i>11</i>结构体与枚举</a>
+    <a href="#ch12"><i>12</i>模式匹配与错误处理</a>
+    <a href="#ch13"><i>13</i>集合与迭代器</a>
+    <a href="#ch14"><i>14</i>泛型 / Trait / 模块</a>
+    <a href="#ch15"><i>15</i>并发入门</a>
+    <a href="#ch16"><i>16</i>项目实战</a>
+    <a href="#ch17"><i>17</i>报错速查与调试</a>
+    <a href="#ch18"><i>18</i>学习路线与速查</a>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <div class="hero-grid">
+        <div>
+          <p class="kicker">程序设计 · 自学课件</p>
+          <h1><em class="hl">Rust 语言入门</em><br>从语法到项目实战</h1>
+          <p class="lead">一份可以照着敲、照着跑的 Rust 入门教材：先看懂一个程序长什么样，再理解所有权这套规则，最后完整写出一个多文件的命令行项目。</p>
+          <div class="chips">
+            <span class="chip"><b>18</b> 章</span>
+            <span class="chip"><b>20</b> 个可运行示例</span>
+            <span class="chip"><b>7</b> 张原理图</span>
+            <span class="chip"><b>3</b> 个真实报错分析</span>
+            <span class="chip">环境：rustc <b>1.100</b></span>
+          </div>
+        </div>
+        <div class="win">
+          <div class="win-bar"><i></i><i></i><i></i><span>PowerShell — rust-course</span></div>
+<pre><span class="p">PS&gt;</span> <span class="c">rustc 01_hello.rs</span>
+<span class="p">PS&gt;</span> <span class="c">.\01_hello.exe</span>
+<span class="g">Hello, Rust!</span>
+<span class="g">你好，世界！</span>
+<span class="d"># 编译通过，直接得到可执行文件</span></pre>
+        </div>
+      </div>
+    </header>
+
+    <section id="toc">
+      <h2 class="block-title">课程目录</h2>
+      <p class="block-sub">建议按顺序读；每章都有可直接运行的代码和真实输出，边看边敲效果最好。</p>
+      <div class="toc">
+        <a href="#ch01"><b>01</b>认识 Rust<span>它解决什么问题</span></a>
+        <a href="#ch02"><b>02</b>环境搭建<span>rustup / rustc / cargo</span></a>
+        <a href="#ch03"><b>03</b>第一个程序与结构<span>逐行拆解 hello world</span></a>
+        <a href="#ch04"><b>04</b>Cargo 工程<span>标准目录与常用命令</span></a>
+        <a href="#ch05"><b>05</b>变量与可变性<span>let / mut / const / 遮蔽</span></a>
+        <a href="#ch06"><b>06</b>数据类型<span>标量、元组、数组、字符串</span></a>
+        <a href="#ch07"><b>07</b>函数与表达式<span>返回值为什么不用写 return</span></a>
+        <a href="#ch08"><b>08</b>控制流<span>if / loop / while / for</span></a>
+        <a href="#ch09"><b>09</b>所有权<span>Rust 的灵魂，必须吃透</span></a>
+        <a href="#ch10"><b>10</b>借用与引用<span>&amp;T 与 &amp;mut T 的规则</span></a>
+        <a href="#ch11"><b>11</b>结构体与枚举<span>自定义类型与 Option</span></a>
+        <a href="#ch12"><b>12</b>模式匹配与错误处理<span>match / ? / Result</span></a>
+        <a href="#ch13"><b>13</b>集合与迭代器<span>Vec、HashMap、链式调用</span></a>
+        <a href="#ch14"><b>14</b>泛型、Trait、模块<span>如何组织大型程序</span></a>
+        <a href="#ch15"><b>15</b>并发入门<span>线程、通道、共享状态</span></a>
+        <a href="#ch16"><b>16</b>项目实战<span>命令行待办清单（多文件）</span></a>
+        <a href="#ch17"><b>17</b>报错速查与调试<span>高频错误码 + 调试工具</span></a>
+        <a href="#ch18"><b>18</b>学习路线与速查<span>四周计划 + 练习题</span></a>
+      </div>
+    </section>
+
+    <details class="mobile-toc">
+      <summary>展开章节列表</summary>
+      <ol>
+        <li><a href="#ch01">认识 Rust</a></li>
+        <li><a href="#ch02">环境搭建</a></li>
+        <li><a href="#ch03">第一个程序与程序结构</a></li>
+        <li><a href="#ch04">Cargo 工程</a></li>
+        <li><a href="#ch05">变量与可变性</a></li>
+        <li><a href="#ch06">数据类型</a></li>
+        <li><a href="#ch07">函数与表达式</a></li>
+        <li><a href="#ch08">控制流</a></li>
+        <li><a href="#ch09">所有权</a></li>
+        <li><a href="#ch10">借用与引用</a></li>
+        <li><a href="#ch11">结构体与枚举</a></li>
+        <li><a href="#ch12">模式匹配与错误处理</a></li>
+        <li><a href="#ch13">集合与迭代器</a></li>
+        <li><a href="#ch14">泛型、Trait、模块</a></li>
+        <li><a href="#ch15">并发入门</a></li>
+        <li><a href="#ch16">项目实战</a></li>
+        <li><a href="#ch17">报错速查与调试</a></li>
+        <li><a href="#ch18">学习路线与速查</a></li>
+      </ol>
+    </details>
+
+    <!-- ============ 01 ============ -->
+    <section class="ch c1" id="ch01">
+      <div class="ch-head"><span class="ch-no">01</span><h2 class="sec">认识 Rust：它到底解决什么问题</h2></div>
+      <p class="sec-note">先建立整体印象，再看代码</p>
+
+      <p class="lead-in">Rust 是一门编译型系统编程语言：跑起来和 C/C++ 一样快，但内存错误在<strong>编译阶段</strong>就被拦下来了——不用垃圾回收（GC），也不会出现野指针和双重释放。</p>
+
+      <p>它的核心卖点只有三条，全部由编译器保证，而不是靠程序员的自觉：</p>
+      <ul>
+        <li><strong>内存安全</strong>：所有权 + 借用检查，杜绝悬垂指针、重复释放、数据竞争。</li>
+        <li><strong>零成本抽象</strong>：泛型、迭代器、Trait 编译后和你手写的 for 循环性能一样。</li>
+        <li><strong>无畏并发</strong>：数据竞争在编译期就报错，多线程代码敢写敢改。</li>
+      </ul>
+
+      <h3>和你学过的语言有什么不一样</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>关注点</span></th><th><span>常见做法</span></th><th><span>Rust 的做法</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>内存管理</span></td><td><span>Java/Python/JS 靠 GC；C/C++ 靠手动 malloc/free</span></td><td><span>所有权规则：值离开作用域自动释放，零运行时开销</span></td></tr>
+          <tr><td><span>空值</span></td><td><span><code>null</code>，忘了判就崩</span></td><td><span>没有 null，用 <code>Option&lt;T&gt;</code> 强制你处理两种情况</span></td></tr>
+          <tr><td><span>错误处理</span></td><td><span>异常 try/catch，可能被忽略</span></td><td><span><code>Result&lt;T, E&gt;</code> 是普通返回值，不处理编译器会提示</span></td></tr>
+          <tr><td><span>泛型</span></td><td><span>多数语言运行时擦除或用虚表</span></td><td><span>编译期单态化，为每个具体类型生成专用代码</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 720 190" role="img" aria-label="Rust 编译流程图">
+          <defs>
+            <marker id="ar1" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M0,0 L9,4.5 L0,9 z" fill="#b9a7b6"/>
+            </marker>
+          </defs>
+          <rect x="8" y="58" width="132" height="66" rx="10" fill="#ffe5f2" stroke="#ffb8d9"/>
+          <text x="74" y="86" text-anchor="middle" font-size="14" font-weight="700" fill="#a3164f">源码 main.rs</text>
+          <text x="74" y="106" text-anchor="middle" font-size="11.5" fill="#d97706">UTF-8 文本</text>
+
+          <rect x="176" y="42" width="150" height="98" rx="10" fill="#e0f7fc" stroke="#b6eef5"/>
+          <text x="251" y="70" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0e7490">语法 / 类型检查</text>
+          <text x="251" y="90" text-anchor="middle" font-size="11.5" fill="#0f9ba8">解析 AST</text>
+          <text x="251" y="108" text-anchor="middle" font-size="11.5" fill="#0f9ba8">推断类型</text>
+          <text x="251" y="126" text-anchor="middle" font-size="11.5" fill="#0f9ba8">借用检查</text>
+
+          <rect x="362" y="42" width="140" height="98" rx="10" fill="#fff2f9" stroke="#f7dfec"/>
+          <text x="432" y="76" text-anchor="middle" font-size="13.5" font-weight="700" fill="#3d434e">生成机器码</text>
+          <text x="432" y="98" text-anchor="middle" font-size="11.5" fill="#6b7280">LLVM 优化</text>
+          <text x="432" y="118" text-anchor="middle" font-size="11.5" fill="#6b7280">链接标准库</text>
+
+          <rect x="538" y="58" width="140" height="66" rx="10" fill="#fff" stroke="#efdce8"/>
+          <text x="608" y="86" text-anchor="middle" font-size="13.5" font-weight="700" fill="#191b20">可执行文件</text>
+          <text x="608" y="106" text-anchor="middle" font-size="11.5" fill="#7b8290">直接运行，无需虚拟机</text>
+
+          <line x1="142" y1="91" x2="173" y2="91" stroke="#b9a7b6" stroke-width="1.6" marker-end="url(#ar1)"/>
+          <line x1="328" y1="91" x2="359" y2="91" stroke="#b9a7b6" stroke-width="1.6" marker-end="url(#ar1)"/>
+          <line x1="504" y1="91" x2="535" y2="91" stroke="#b9a7b6" stroke-width="1.6" marker-end="url(#ar1)"/>
+        </svg>
+        <figcaption>图 1-1　Rust 的编译流程：错误能发现得越早，运行时就越安全</figcaption>
+      </figure>
+
+      <div class="key">
+        <p><b>初学者的心理准备：</b>Rust 的语法一周就能上手，真正的门槛是“所有权思维”。前两周被借用检查器拦住是正常的——它拦住的每个错误，在 C 语言里都是一次半夜的崩溃调试。</p>
+      </div>
+    </section>
+
+    <!-- ============ 02 ============ -->
+    <section class="ch c2" id="ch02">
+      <div class="ch-head"><span class="ch-no">02</span><h2 class="sec">环境搭建：三个工具各管什么</h2></div>
+      <p class="sec-note">装好一次，后面所有章节都能直接跑</p>
+
+      <p>Rust 的官方工具链只有三个角色，记住分工就不会乱：</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>工具</span></th><th><span>职责</span></th><th><span>常用命令</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>rustup</code></span></td><td><span>版本管理器，负责安装和切换工具链</span></td><td><span><code>rustup update</code> / <code>rustup show</code></span></td></tr>
+          <tr><td><span><code>rustc</code></span></td><td><span>编译器，把单个 .rs 文件编成可执行文件</span></td><td><span><code>rustc main.rs</code></span></td></tr>
+          <tr><td><span><code>cargo</code></span></td><td><span>工程管家：建项目、装依赖、编译、测试、发布</span></td><td><span><code>cargo new</code> / <code>run</code> / <code>build</code></span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>安装步骤（Windows）</h3>
+      <ol class="steps">
+        <li>打开 <code class="inline">rustup.rs</code>，下载 <code class="inline">rustup-init.exe</code> 并运行。</li>
+        <li>选择默认选项 <code class="inline">1) Proceed with standard installation</code>。它会顺带装好 rustc、cargo 和标准库文档。</li>
+        <li>如果提示缺少 C 链接器，安装 <strong>Visual Studio Build Tools</strong>（勾选“使用 C++ 的桌面开发”），或者改用 GNU 工具链：<code class="inline">rustup default stable-x86_64-pc-windows-gnu</code>。</li>
+        <li>重开一个终端，验证三个命令都能输出版本号。</li>
+      </ol>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">shell_setup.txt</span><span class="lang">SHELL</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-shell"><span class="p">PS&gt;</span><span class="cmd"> rustup --version</span>
+rustup 1.29.3 (edbc831ce 2026-11-02)
+
+<span class="p">PS&gt;</span><span class="cmd"> rustc --version</span>
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+<span class="p">PS&gt;</span><span class="cmd"> cargo --version</span>
+cargo 1.100.0 (3acc79c0c 2026-11-05)</code></pre>
+</figure>
+
+      <p>本课件里的每一段代码和每一份输出，都是在这台机器的这套环境上真实跑出来的：</p>
+
+      <div class="note">
+        <p><b>关于编辑器：</b>VS Code 装 <code>rust-analyzer</code> 插件即可，它有实时类型提示和“一键修复建议”。真正的学习利器是终端里的 <code>cargo check</code>——只做检查不生成可执行文件，比你想象的快得多。</p>
+      </div>
+    </section>
+
+    <!-- ============ 03 ============ -->
+    <section class="ch c3" id="ch03">
+      <div class="ch-head"><span class="ch-no">03</span><h2 class="sec">第一个程序：把结构拆开看</h2></div>
+      <p class="sec-note">Rust 没有启动类、没有入口注解，只有一个约定：fn main()</p>
+
+      <p class="lead-in">Rust 程序的最小单位是一个 <code class="inline">.rs</code> 文件，里面必须有一个 <code class="inline">fn main()</code>——程序从这个函数的第一行开始执行。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">01_hello.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 第一个 Rust 程序：hello.rs</span>
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-mc">println!</span>(<span class="t-st">"Hello, Rust!"</span>);
+    <span class="t-mc">println!</span>(<span class="t-st">"你好，世界！"</span>);
+}</code></pre>
+</figure>
+
+      <p>编译并运行（Windows PowerShell 下可执行文件带 <code class="inline">.exe</code>，需要加 <code class="inline">.\</code> 才能执行当前目录的文件）：</p>
+      <pre class="term"><span class="p">PS&gt;</span> <span class="cmd">rustc 01_hello.rs</span>
+<span class="p">PS&gt;</span> <span class="cmd">.\01_hello.exe</span>
+<span class="out">Hello, Rust!
+你好，世界！</span></pre>
+
+      <p>编译成功后，同目录会多出一个 <code class="inline">01_hello.exe</code>；这个文件可以单独拷到别的 Windows 机器上运行，不依赖 Rust。</p>
+
+      <h3>逐行拆解这四行代码</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>片段</span></th><th><span>含义</span></th><th><span>要点</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>fn</code></span></td><td><span>声明一个函数</span></td><td><span>function 的缩写，后面接函数名</span></td></tr>
+          <tr><td><span><code>main</code></span></td><td><span>函数名</span></td><td><span>可执行程序的入口固定叫 <code>main</code>，不能改名</span></td></tr>
+          <tr><td><span><code>()</code></span></td><td><span>参数列表</span></td><td><span>没有参数也必须保留这对括号</span></td></tr>
+          <tr><td><span><code>{ … }</code></span></td><td><span>函数体</span></td><td><span>一个代码块，里面按顺序执行语句</span></td></tr>
+          <tr><td><span><code>println!</code></span></td><td><span>宏调用</span></td><td><span>末尾的 <code>!</code> 表示这是宏，不是普通函数</span></td></tr>
+          <tr><td><span><code>"Hello, Rust!"</code></span></td><td><span>字符串字面量</span></td><td><span>UTF-8 编码，中文可以直接写在源码里</span></td></tr>
+          <tr><td><span><code>;</code></span></td><td><span>语句结束符</span></td><td><span>绝大多数语句以分号结尾，漏了会编译失败</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>宏和函数有什么区别</h3>
+      <p>带 <code class="inline">!</code> 的 <code class="inline">println!</code> 是<strong>宏</strong>：它在编译期展开成一大段代码，所以能接受可变数量的参数，还能在编译期检查格式串里的 <code class="inline">{}</code> 数量和类型是否匹配。普通函数做不到这一点。</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>宏</span></th><th><span>作用</span></th><th><span>例子</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>println!</code> / <code>print!</code></span></td><td><span>输出到标准输出，自动换行 / 不换行</span></td><td><span><code>println!("x = {x}")</code></span></td></tr>
+          <tr><td><span><code>format!</code></span></td><td><span>拼字符串，返回 <code>String</code> 而不打印</span></td><td><span><code>format!("{a}-{b}")</code></span></td></tr>
+          <tr><td><span><code>vec!</code></span></td><td><span>创建一个 <code>Vec</code></span></td><td><span><code>vec![1, 2, 3]</code></span></td></tr>
+          <tr><td><span><code>assert_eq!</code></span></td><td><span>断言相等，测试里常用</span></td><td><span><code>assert_eq!(sum, 55)</code></span></td></tr>
+          <tr><td><span><code>dbg!</code></span></td><td><span>打印变量名和值并原样返回，调试神器</span></td><td><span><code>dbg!(x * 2)</code></span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="note">
+        <p><b>格式化小技巧：</b>把变量直接写进花括号 <code>{x}</code> 就能打印，比 <code>println!("{}", x)</code> 更短；<code>{x:.2}</code> 保留两位小数，<code>{:?}</code> 打印调试格式，<code>{:#?}</code> 美化换行输出。</p>
+      </div>
+
+      <h3>一个真实文件的典型结构</h3>
+      <p>hello world 太短，看不出组织方式。下面这个程序演示了实际开发中一个 <code class="inline">.rs</code> 文件怎么排布：先引入依赖，再定义常量、类型、方法，最后才是 <code class="inline">main</code>。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">s6_structure.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 一个典型 Rust 源文件的组织顺序（是约定，不是强制）</span>
+<span class="t-kw">use</span> std::fmt; <span class="t-cm">// 1. 引入外部路径</span>
+
+<span class="t-kw">const</span> <span class="t-ty">PASS_LINE</span>: f64 = <span class="t-nu">60.0</span>; <span class="t-cm">// 2. 常量 / 静态量</span>
+
+<span class="t-at">#[derive(Debug)]</span> <span class="t-cm">// 3. 类型定义</span>
+<span class="t-kw">struct</span> <span class="t-ty">Score</span> {
+    name: <span class="t-ty">String</span>,
+    value: f64,
+}
+
+<span class="t-kw">impl</span> <span class="t-ty">Score</span> {
+    <span class="t-cm">// 4. 类型的方法</span>
+    <span class="t-kw">fn</span> <span class="t-fn">new</span>(name: &amp;str, value: f64) -&gt; <span class="t-kw">Self</span> {
+        <span class="t-kw">Self</span> {
+            name: name.to_string(),
+            value,
+        }
+    }
+
+    <span class="t-kw">fn</span> <span class="t-fn">passed</span>(&amp;<span class="t-kw">self</span>) -&gt; bool {
+        <span class="t-kw">self</span>.value &gt;= <span class="t-ty">PASS_LINE</span>
+    }
+}
+
+<span class="t-kw">impl</span> fmt::<span class="t-ty">Display</span> <span class="t-kw">for</span> <span class="t-ty">Score</span> {
+    <span class="t-cm">// 5. Trait 实现</span>
+    <span class="t-kw">fn</span> <span class="t-fn">fmt</span>(&amp;<span class="t-kw">self</span>, f: &amp;<span class="t-kw">mut</span> fmt::<span class="t-ty">Formatter</span>&lt;'_&gt;) -&gt; fmt::<span class="t-ty">Result</span> {
+        <span class="t-mc">write!</span>(f, <span class="t-st">"{}: {:.1}"</span>, <span class="t-kw">self</span>.name, <span class="t-kw">self</span>.value)
+    }
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">average</span>(v: &amp;[f64]) -&gt; f64 {
+    <span class="t-cm">// 6. 辅助函数</span>
+    <span class="t-kw">if</span> v.is_empty() {
+        <span class="t-kw">return</span> <span class="t-nu">0.0</span>;
+    }
+    v.iter().sum::&lt;f64&gt;() / v.len() <span class="t-kw">as</span> f64
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-cm">// 7. 入口函数放最后</span>
+    <span class="t-kw">let</span> scores = <span class="t-mc">vec!</span>[<span class="t-ty">Score</span>::new(<span class="t-st">"小明"</span>, <span class="t-nu">88.0</span>), <span class="t-ty">Score</span>::new(<span class="t-st">"小红"</span>, <span class="t-nu">55.5</span>)];
+    <span class="t-kw">for</span> s <span class="t-kw">in</span> &amp;scores {
+        <span class="t-kw">let</span> tag = <span class="t-kw">if</span> s.passed() { <span class="t-st">"及格"</span> } <span class="t-kw">else</span> { <span class="t-st">"不及格"</span> };
+        <span class="t-mc">println!</span>(<span class="t-st">"{s} -&gt; {tag}"</span>);
+    }
+    <span class="t-kw">let</span> values: <span class="t-ty">Vec</span>&lt;f64&gt; = scores.iter().map(|s| s.value).collect();
+    <span class="t-mc">println!</span>(<span class="t-st">"平均分 {:.2}"</span>, average(&amp;values));
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">小明: 88.0 -&gt; 及格
+小红: 55.5 -&gt; 不及格
+平均分 71.75</pre></figure>
+
+      <p>这个顺序<strong>是社区约定，不是语法强制</strong>：Rust 允许先使用后定义（同一模块内）。但按 <code class="inline">use → const → struct/enum → impl → 辅助函数 → main</code> 来写，别人读你的代码会很顺。</p>
+
+      <div class="key">
+        <p><b>记住这个骨架：</b>以后每写一个新程序，先想清楚“需要哪些数据类型”“每个类型有哪些操作”“主流程怎么串起来”，再动手写 <code>main</code>。这就是面向对象语言里的“类设计”，在 Rust 里对应 <code>struct</code> + <code>impl</code>。</p>
+      </div>
+    </section>
+
+    <!-- ============ 04 ============ -->
+    <section class="ch c4" id="ch04">
+      <div class="ch-head"><span class="ch-no">04</span><h2 class="sec">Cargo 工程：项目该长什么样</h2></div>
+      <p class="sec-note">用 rustc 编译单文件只适合做实验，真项目一律用 cargo</p>
+
+      <p class="lead-in">Cargo 是 Rust 的官方工程工具：建目录、管依赖、编译、运行、测试、发布，一条命令搞定。一个 cargo 工程叫一个 <strong>package</strong>（包），编译产物叫 <strong>crate</strong>。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">term_cargo.txt</span><span class="lang">SHELL</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-shell"><span class="p">PS&gt;</span><span class="cmd"> cargo new hello_cargo</span>
+<span class="dim">    Creating binary (application) `hello_cargo` package</span>
+<span class="dim">note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html</span>
+
+<span class="p">PS&gt;</span><span class="cmd"> cd hello_cargo</span>
+<span class="p">PS&gt;</span><span class="cmd"> cargo run</span>
+<span class="dim">   Compiling hello_cargo v0.1.0 (C:\code\hello_cargo)</span>
+<span class="dim">    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.59s</span>
+<span class="dim">     Running `target\debug\hello_cargo.exe`</span>
+Hello, world!</code></pre>
+</figure>
+
+      <h3>标准目录结构</h3>
+      <figure class="diagram">
+        <svg viewBox="0 0 720 262" role="img" aria-label="Cargo 工程目录结构">
+          <rect x="16" y="94" width="146" height="56" rx="9" fill="#ffe5f2" stroke="#ffb8d9"/>
+          <text x="30" y="118" font-size="13.5" font-weight="700" fill="#a3164f">hello_cargo/</text>
+          <text x="30" y="137" font-size="10.5" fill="#d97706">工程根目录（package）</text>
+
+          <path d="M162 122 H182 V45 H202" fill="none" stroke="#eccfe0" stroke-width="1.4"/>
+          <path d="M182 45 V199 M182 99 H202 M182 153 H202 M182 199 H202" fill="none" stroke="#eccfe0" stroke-width="1.4"/>
+
+          <rect x="202" y="18" width="150" height="54" rx="8" fill="#fff2f9" stroke="#f7dfec"/>
+          <text x="214" y="40" font-size="12.5" font-weight="700" fill="#3d434e">Cargo.toml</text>
+          <text x="214" y="58" font-size="10.5" fill="#7b8290">工程清单：名字、依赖</text>
+
+          <rect x="202" y="72" width="150" height="54" rx="8" fill="#fff2f9" stroke="#f7dfec"/>
+          <text x="214" y="94" font-size="12.5" font-weight="700" fill="#3d434e">Cargo.lock</text>
+          <text x="214" y="112" font-size="10.5" fill="#7b8290">锁定依赖的精确版本</text>
+
+          <rect x="202" y="126" width="150" height="54" rx="8" fill="#e0f7fc" stroke="#b6eef5"/>
+          <text x="214" y="148" font-size="12.5" font-weight="700" fill="#0e7490">src/</text>
+          <text x="214" y="166" font-size="10.5" fill="#0f9ba8">全部源代码</text>
+
+          <rect x="202" y="180" width="150" height="54" rx="8" fill="#fff6fb" stroke="#f3e6ee"/>
+          <text x="214" y="202" font-size="12.5" font-weight="700" fill="#6b7280">target/</text>
+          <text x="214" y="220" font-size="10.5" fill="#9aa1ab">编译产物，可随时删</text>
+
+          <path d="M352 153 H392 V153 H412" fill="none" stroke="#b6eef5" stroke-width="1.4"/>
+          <rect x="412" y="126" width="180" height="54" rx="8" fill="#fff" stroke="#b6eef5"/>
+          <text x="424" y="148" font-size="12.5" font-weight="700" fill="#0e7490">src/main.rs</text>
+          <text x="424" y="166" font-size="10.5" fill="#0f9ba8">你的程序入口</text>
+
+          <text x="412" y="46" font-size="10.8" fill="#7b8290">只有 src/ 里的东西需要你维护</text>
+          <text x="412" y="64" font-size="10.8" fill="#7b8290">target/ 已写进 .gitignore</text>
+          <text x="412" y="212" font-size="10.8" fill="#7b8290">更多源文件：src/task.rs、src/store.rs</text>
+          <text x="412" y="230" font-size="10.8" fill="#7b8290">用 mod 语句挂到 main.rs 上</text>
+        </svg>
+        <figcaption>图 4-1　一个二进制工程的目录结构，后面第 16 章的多文件项目就长这样</figcaption>
+      </figure>
+
+      <h3>Cargo.toml 里写什么</h3>
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">Cargo.toml</span><span class="lang">TOML</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-toml">[package]
+<span class="t-ty">name</span> = <span class="t-st">"todo-app"          # 包名，也就是生成的可执行文件名</span>
+<span class="t-ty">version</span> = <span class="t-st">"0.1.0"</span>
+<span class="t-ty">edition</span> = <span class="t-st">"2021"           # 使用的语言版本（不是编译器版本）</span>
+
+[dependencies]
+<span class="t-cm"># 第三方库写在这里，例如 later: serde = "1.0"</span>
+<span class="t-cm"># 本示例只用标准库，所以这里是空的</span></code></pre>
+</figure>
+
+      <h3>每天都会用到的命令</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>命令</span></th><th><span>作用</span></th><th><span>使用时机</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>cargo new 名字</code></span></td><td><span>新建二进制工程</span></td><td><span>开工第一步</span></td></tr>
+          <tr><td><span><code>cargo run</code></span></td><td><span>编译并运行</span></td><td><span>调试主流程</span></td></tr>
+          <tr><td><span><code>cargo check</code></span></td><td><span>只检查编译错误，不生成可执行文件</span></td><td><span>改几行就想看有没有错，比 build 快几倍</span></td></tr>
+          <tr><td><span><code>cargo build</code></span></td><td><span>编译到 <code>target/debug/</code></span></td><td><span>需要可执行文件时</span></td></tr>
+          <tr><td><span><code>cargo build --release</code></span></td><td><span>优化编译到 <code>target/release/</code></span></td><td><span>交作业、发版、跑性能测试</span></td></tr>
+          <tr><td><span><code>cargo test</code></span></td><td><span>运行所有测试</span></td><td><span>写单元测试后</span></td></tr>
+          <tr><td><span><code>cargo fmt</code> / <code>cargo clippy</code></span></td><td><span>自动格式化 / 静态检查给建议</span></td><td><span>提交代码前</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="warn">
+        <p><b>debug 和 release 差别很大：</b>默认的 <code>cargo run</code> 是 debug 模式，关掉了优化并保留调试信息，可能比 release 慢 10 倍以上。跑算法、跑循环时觉得“Rust 怎么这么慢”，先试试 <code>cargo run --release</code>。</p>
+      </div>
+    </section>
+
+    <!-- ============ 05 ============ -->
+    <section class="ch c5" id="ch05">
+      <div class="ch-head"><span class="ch-no">05</span><h2 class="sec">变量、可变性与常量</h2></div>
+      <p class="sec-note">默认不可变，是 Rust 有意为之的设计</p>
+
+      <p class="lead-in">在 Rust 里，<code class="inline">let</code> 声明的变量<strong>默认不能改</strong>。想改必须显式写 <code class="inline">mut</code>。这不是为了难为你——它让“这个值什么时候会变”在类型层面就写得清清楚楚。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">02_vars.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 变量、可变性与常量：vars.rs</span>
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-kw">let</span> x = <span class="t-nu">10</span>;                      <span class="t-cm">// 默认不可变</span>
+    <span class="t-mc">println!</span>(<span class="t-st">"x = {x}"</span>);
+
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> y = <span class="t-nu">5</span>;                   <span class="t-cm">// 加 mut 才能改</span>
+    y += <span class="t-nu">1</span>;
+    <span class="t-mc">println!</span>(<span class="t-st">"y = {y}"</span>);
+
+    <span class="t-kw">let</span> z = x * <span class="t-nu">2</span>;                   <span class="t-cm">// 变量遮蔽：同名新变量，类型都可以变</span>
+    <span class="t-kw">let</span> z = z + <span class="t-nu">1</span>;
+    <span class="t-kw">let</span> z = <span class="t-mc">format!</span>(<span class="t-st">"{z} 分"</span>);
+    <span class="t-mc">println!</span>(<span class="t-st">"z = {z}"</span>);
+
+    <span class="t-kw">const</span> <span class="t-ty">MAX_POINTS</span>: u32 = <span class="t-nu">100_000</span>; <span class="t-cm">// 常量：必须标类型，编译期确定</span>
+    <span class="t-mc">println!</span>(<span class="t-st">"MAX_POINTS = {MAX_POINTS}"</span>);
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">x = 10
+y = 6
+z = 21 分
+MAX_POINTS = 100000</pre></figure>
+
+      <h3>四种“存值”的方式</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>写法</span></th><th><span>能否修改</span></th><th><span>类型要求</span></th><th><span>作用域</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>let x = 1;</code></span></td><td><span>不能</span></td><td><span>可推断</span></td><td><span>当前代码块</span></td></tr>
+          <tr><td><span><code>let mut x = 1;</code></span></td><td><span>可以</span></td><td><span>可推断</span></td><td><span>当前代码块</span></td></tr>
+          <tr><td><span><code>const X: u32 = 1;</code></span></td><td><span>不能</span></td><td><span>必须写</span></td><td><span>整个文件，编译期求值</span></td></tr>
+          <tr><td><span><code>static X: u32 = 1;</code></span></td><td><span>不能（需 unsafe 才能改）</span></td><td><span>必须写</span></td><td><span>整个程序，有固定内存地址</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>遮蔽（shadowing）和 mut 不是一回事</h3>
+      <p>上面代码里连着写了三个 <code class="inline">let z</code>，这叫<strong>遮蔽</strong>：每次都在创建一个全新的变量，旧的那个还在内存里（直到作用域结束），只是名字被盖住了。它和 <code class="inline">mut</code> 的区别是：</p>
+      <ul>
+        <li><code class="inline">mut</code>：同一个变量，改值，<strong>类型不能变</strong>。</li>
+        <li>遮蔽：新变量，<strong>类型可以变</strong>，还能顺便做一次转换（例如把数字变成字符串）。</li>
+      </ul>
+
+      <div class="note">
+        <p><b>命名规范：</b>变量和函数用小写下划线 <code>student_age</code>；类型用大驼峰 <code>StudentScore</code>；常量全大写 <code>MAX_POINTS</code>。编译器会对不符合规范的命名给出 warning，<code>cargo fmt</code> 不会改名字，但 clippy 会提醒。</p>
+      </div>
+
+      <div class="warn">
+        <p><b>未使用变量：</b>声明了不用，编译器会警告 <code>unused variable</code>。确实要留着占位，就以下划线开头：<code>let _tmp = 1;</code>——这样编译器就闭嘴了。</p>
+      </div>
+    </section>
+
+    <!-- ============ 06 ============ -->
+    <section class="ch c6" id="ch06">
+      <div class="ch-head"><span class="ch-no">06</span><h2 class="sec">数据类型：标量、复合与字符串</h2></div>
+      <p class="sec-note">Rust 是静态强类型语言，但大多数时候不用你写类型</p>
+
+      <p class="lead-in">Rust 的类型系统很严格，却很少需要手写类型标注——编译器能根据上下文推断。真正的难点不在类型多，而在<strong>字符串有两个</strong>：<code class="inline">&amp;str</code> 和 <code class="inline">String</code>。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">03_types.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 基本数据类型：types.rs</span>
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-cm">// 标量类型：整数、浮点、布尔、字符</span>
+    <span class="t-kw">let</span> a: i32 = -<span class="t-nu">42</span>;
+    <span class="t-kw">let</span> b: u8 = <span class="t-nu">255</span>;
+    <span class="t-kw">let</span> c: f64 = <span class="t-nu">3.14159</span>;
+    <span class="t-kw">let</span> ok: bool = <span class="t-kw">true</span>;
+    <span class="t-kw">let</span> ch: char = <span class="t-ch">'中'</span>;
+    <span class="t-mc">println!</span>(<span class="t-st">"a={a} b={b} c={c} ok={ok} ch={ch}"</span>);
+
+    <span class="t-cm">// 元组：把不同类型的值打包在一起</span>
+    <span class="t-kw">let</span> student: (&amp;str, u32, f64) = (<span class="t-st">"小明"</span>, <span class="t-nu">19</span>, <span class="t-nu">88.5</span>);
+    <span class="t-mc">println!</span>(<span class="t-st">"姓名={} 年龄={} 成绩={}"</span>, student.<span class="t-nu">0</span>, student.<span class="t-nu">1</span>, student.<span class="t-nu">2</span>);
+    <span class="t-kw">let</span> (name, age, score) = student;            <span class="t-cm">// 解构</span>
+    <span class="t-mc">println!</span>(<span class="t-st">"解构后：{name} / {age} 岁 / {score} 分"</span>);
+
+    <span class="t-cm">// 数组：元素类型相同、长度固定</span>
+    <span class="t-kw">let</span> scores: [i32; <span class="t-nu">5</span>] = [<span class="t-nu">90</span>, <span class="t-nu">85</span>, <span class="t-nu">77</span>, <span class="t-nu">96</span>, <span class="t-nu">88</span>];
+    <span class="t-mc">println!</span>(<span class="t-st">"元素个数 = {}"</span>, scores.len());
+    <span class="t-mc">println!</span>(<span class="t-st">"第一个元素 = {}"</span>, scores[<span class="t-nu">0</span>]);
+
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> total = <span class="t-nu">0</span>;
+    <span class="t-kw">for</span> s <span class="t-kw">in</span> scores {
+        total += s;                              <span class="t-cm">// 数组按值复制，s 是 i32</span>
+    }
+    <span class="t-kw">let</span> avg = total <span class="t-kw">as</span> f64 / scores.len() <span class="t-kw">as</span> f64;
+    <span class="t-mc">println!</span>(<span class="t-st">"总分 = {total}，平均 = {avg:.1}"</span>);
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">a=-42 b=255 c=3.14159 ok=true ch=中
+姓名=小明 年龄=19 成绩=88.5
+解构后：小明 / 19 岁 / 88.5 分
+元素个数 = 5
+第一个元素 = 90
+总分 = 436，平均 = 87.2</pre></figure>
+
+      <h3>标量类型：一个值就是一份数据</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>类别</span></th><th><span>类型</span></th><th><span>说明</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>有符号整数</span></td><td><span><code>i8 i16 i32 i64 i128 isize</code></span></td><td><span>可正可负，<code>i32</code> 是默认类型</span></td></tr>
+          <tr><td><span>无符号整数</span></td><td><span><code>u8 u16 u32 u64 u128 usize</code></span></td><td><span>只能非负，<code>usize</code> 用于下标和长度</span></td></tr>
+          <tr><td><span>浮点数</span></td><td><span><code>f32 f64</code></span></td><td><span><code>f64</code> 是默认类型，精度更高</span></td></tr>
+          <tr><td><span>布尔</span></td><td><span><code>bool</code></span></td><td><span>只有 <code>true</code> / <code>false</code>，占 1 字节</span></td></tr>
+          <tr><td><span>字符</span></td><td><span><code>char</code></span></td><td><span>单个 Unicode 标量，占 4 字节，用单引号 <code>'中'</code></span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>复合类型：把多个值打包</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>类型</span></th><th><span>写法</span></th><th><span>特点</span></th><th><span>取元素</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>元组 tuple</span></td><td><span><code>(&amp;str, u32, f64)</code></span></td><td><span>长度固定，元素类型<strong>可以不同</strong></span></td><td><span><code>t.0</code> / 解构 <code>let (a,b,c) = t;</code></span></td></tr>
+          <tr><td><span>数组 array</span></td><td><span><code>[i32; 5]</code></span></td><td><span>长度固定，元素类型<strong>必须相同</strong>，存在栈上</span></td><td><span><code>a[0]</code>，越界会 panic</span></td></tr>
+          <tr><td><span>向量 Vec</span></td><td><span><code>Vec&lt;i32&gt;</code></span></td><td><span>长度可变，存在堆上（第 13 章）</span></td><td><span><code>v[0]</code> / <code>v.get(0)</code></span></td></tr>
+          <tr><td><span>切片 slice</span></td><td><span><code>&amp;[i32]</code> / <code>&amp;str</code></span></td><td><span>借用一段连续内存，不拥有数据（第 10 章）</span></td><td><span><code>&amp;a[1..3]</code></span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>字符串的两个面孔</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span></span></th><th><span><code>&amp;str</code> 字符串切片</span></th><th><span><code>String</code> 可增长字符串</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>存在哪</span></td><td><span>借用别人的数据（字面量在只读区）</span></td><td><span>自己在堆上分配</span></td></tr>
+          <tr><td><span>能否修改</span></td><td><span>不能</span></td><td><span><code>push_str</code> / <code>push</code> / <code>clear</code> 都能</span></td></tr>
+          <tr><td><span>怎么来</span></td><td><span>字面量 <code>"hi"</code>；<code>&amp;s[..]</code></span></td><td><span><code>String::from("hi")</code>、<code>"hi".to_string()</code></span></td></tr>
+          <tr><td><span>函数参数用哪个</span></td><td><span><strong>优先 &amp;str</strong>，调用方传 &amp;String 也能用</span></td><td><span>需要返回或保存时才用</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="key">
+        <p><b>一条实用规则：</b>函数参数写 <code>&amp;str</code>（而不是 <code>&amp;String</code>），返回值或结构体字段才用 <code>String</code>。这样既能收字面量又能收 String，灵活度最高。</p>
+      </div>
+
+      <div class="warn">
+        <p><b>整数溢出：</b>debug 模式下超出范围会 panic（<code>attempt to add with overflow</code>），release 模式下会静默回绕。需要明确语义时用 <code>checked_add</code> / <code>wrapping_add</code> / <code>saturating_add</code>。</p>
+      </div>
+    </section>
+
+    <!-- ============ 07 ============ -->
+    <section class="ch c1" id="ch07">
+      <div class="ch-head"><span class="ch-no">07</span><h2 class="sec">函数与表达式：返回值为什么不用 return</h2></div>
+      <p class="sec-note">这是新手最容易踩的一个坑，也是 Rust 最优雅的设计之一</p>
+
+      <p class="lead-in">Rust 里几乎所有东西都是<strong>表达式</strong>——都有值。函数体最后一行如果不写分号，它的值就是这个函数的返回值。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">04_func.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 函数与表达式：func.rs</span>
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-kw">let</span> s = area(<span class="t-nu">3</span>, <span class="t-nu">4</span>);
+    <span class="t-mc">println!</span>(<span class="t-st">"矩形面积 = {s}"</span>);
+
+    <span class="t-kw">let</span> (q, r) = div_mod(<span class="t-nu">17</span>, <span class="t-nu">5</span>);
+    <span class="t-mc">println!</span>(<span class="t-st">"17 / 5 = {q} 余 {r}"</span>);
+
+    <span class="t-mc">println!</span>(<span class="t-st">"88 分 -&gt; {}"</span>, grade(<span class="t-nu">88</span>));
+    <span class="t-mc">println!</span>(<span class="t-st">"52 分 -&gt; {}"</span>, grade(<span class="t-nu">52</span>));
+}
+
+<span class="t-cm">// 参数必须写类型，返回值写在 -&gt; 后面</span>
+<span class="t-kw">fn</span> <span class="t-fn">area</span>(w: u32, h: u32) -&gt; u32 {
+    w * h          <span class="t-cm">// 最后一行没有分号：这是表达式，直接作为返回值</span>
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">div_mod</span>(a: i32, b: i32) -&gt; (i32, i32) {
+    (a / b, a % b) <span class="t-cm">// 用元组一次返回多个值</span>
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">grade</span>(score: u32) -&gt; &amp;'<span class="t-kw">static</span> str {
+    <span class="t-kw">if</span> score &gt;= <span class="t-nu">90</span> {
+        <span class="t-st">"优秀"</span>
+    } <span class="t-kw">else</span> <span class="t-kw">if</span> score &gt;= <span class="t-nu">60</span> {
+        <span class="t-st">"及格"</span>
+    } <span class="t-kw">else</span> {
+        <span class="t-st">"不及格"</span>
+    }
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">矩形面积 = 12
+17 / 5 = 3 余 2
+88 分 -&gt; 及格
+52 分 -&gt; 不及格</pre></figure>
+
+      <h3>语句和表达式</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span></span></th><th><span>语句 statement</span></th><th><span>表达式 expression</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>定义</span></td><td><span>执行动作，<strong>不产生值</strong></span></td><td><span>会计算出一个值</span></td></tr>
+          <tr><td><span>例子</span></td><td><span><code>let x = 5;</code>　<code>fn foo() {}</code></span></td><td><span><code>5 + 3</code>　<code>if a {1} else {2}</code>　<code>{ let y = 2; y * 2 }</code></span></td></tr>
+          <tr><td><span>能否赋值</span></td><td><span>不能</span></td><td><span>能：<code>let z = { let y = 2; y * 2 };</code></span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <p>所以 <code class="inline">w * h</code> 这一行末尾<strong>没有分号</strong>，它就是函数的返回值。如果手滑加了分号，它就变成一条“计算完就丢掉”的语句，函数实际返回 <code class="inline">()</code>，类型对不上，编译报错。真实报错长这样：</p>
+
+      <figure class="outblock"><div class="out-cap">编译报错（真实输出）</div><pre class="out"><span class="err">error[E0308]: mismatched types</span>
+<span class="path"> --&gt; C:\Users\33593\Doubao\chats\2026-11-23\new-chat\rust-course-src\err3_semicolon.rs:2:28</span>
+  |
+2 | fn area(w: u32, h: u32) -&gt; u32 {
+<span class="caret">  |    ----                    ^^^ expected `u32`, found `()`</span>
+  |    |
+  |    implicitly returns `()` as its body has no tail or `return` expression
+3 |     w * h;
+  |          - help: remove this semicolon to return this value
+
+<span class="err">error: aborting due to 1 previous error</span>
+
+For more information about this error, try `rustc --explain E0308`.</pre></figure>
+      <p>编译器不仅告诉你 <code class="inline">expected u32, found ()</code>，还直接指出 <code class="inline">help: remove this semicolon to return this value</code>。读 Rust 的报错，通常比读文档还快。</p>
+
+      <h3>提前返回与发散函数</h3>
+      <ul>
+        <li>中途要退出，用 <code class="inline">return 值;</code>（带分号，因为它是一条语句）。</li>
+        <li>返回 <code class="inline">!</code> 的函数叫<strong>发散函数</strong>，它永远不返回，例如 <code class="inline">panic!()</code>、<code class="inline">std::process::exit(1)</code>、<code class="inline">loop {}</code>。</li>
+        <li>函数参数<strong>必须</strong>标类型，返回值<strong>必须</strong>用 <code class="inline">-&gt;</code> 标（返回 <code>()</code> 时可省略）。</li>
+      </ul>
+
+      <div class="note">
+        <p><b>多返回值：</b>Rust 没有元组以外的方式，直接返回元组 <code>(i32, i32)</code>，调用方用 <code>let (q, r) = div_mod(17, 5);</code> 解构即可。</p>
+      </div>
+    </section>
+
+    <!-- ============ 08 ============ -->
+    <section class="ch c2" id="ch08">
+      <div class="ch-head"><span class="ch-no">08</span><h2 class="sec">控制流：if 也是表达式</h2></div>
+      <p class="sec-note">三种循环各有用途，for 用得最多</p>
+
+      <p class="lead-in">Rust 的 <code class="inline">if</code> 条件必须是 <code class="inline">bool</code>——不存在“非 0 为真”这种隐式转换。<code class="inline">if</code> 本身还是表达式，可以直接给变量赋值。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">05_flow.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 控制流：flow.rs</span>
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-kw">let</span> n = <span class="t-nu">7</span>;
+
+    <span class="t-cm">// if 是表达式，可以直接赋值给变量</span>
+    <span class="t-kw">let</span> parity = <span class="t-kw">if</span> n % <span class="t-nu">2</span> == <span class="t-nu">0</span> { <span class="t-st">"偶数"</span> } <span class="t-kw">else</span> { <span class="t-st">"奇数"</span> };
+    <span class="t-mc">println!</span>(<span class="t-st">"{n} 是{parity}"</span>);
+
+    <span class="t-cm">// loop + break 带返回值</span>
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> i = <span class="t-nu">0</span>;
+    <span class="t-kw">let</span> first_square_over_50 = <span class="t-kw">loop</span> {
+        i += <span class="t-nu">1</span>;
+        <span class="t-kw">if</span> i * i &gt; <span class="t-nu">50</span> {
+            <span class="t-kw">break</span> i;               <span class="t-cm">// break 可以带回一个值</span>
+        }
+    };
+    <span class="t-mc">println!</span>(<span class="t-st">"平方首次超过 50 的整数是 {first_square_over_50}"</span>);
+
+    <span class="t-cm">// while：条件为真就一直转</span>
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> countdown = <span class="t-nu">3</span>;
+    <span class="t-kw">while</span> countdown &gt; <span class="t-nu">0</span> {
+        <span class="t-mc">print!</span>(<span class="t-st">"{countdown} -&gt; "</span>);
+        countdown -= <span class="t-nu">1</span>;
+    }
+    <span class="t-mc">println!</span>(<span class="t-st">"发射！"</span>);
+
+    <span class="t-cm">// for 遍历区间，日常最常用</span>
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> sum = <span class="t-nu">0</span>;
+    <span class="t-kw">for</span> k <span class="t-kw">in</span> <span class="t-nu">1</span>..=<span class="t-nu">10</span> {
+        sum += k;
+    }
+    <span class="t-mc">println!</span>(<span class="t-st">"1+2+...+10 = {sum}"</span>);
+
+    <span class="t-cm">// match：比 switch 更强，可以匹配区间、绑定变量</span>
+    <span class="t-kw">for</span> x <span class="t-kw">in</span> <span class="t-nu">1</span>..=<span class="t-nu">5</span> {
+        <span class="t-kw">let</span> label = <span class="t-kw">match</span> x {
+            <span class="t-nu">1</span> =&gt; <span class="t-st">"一"</span>,
+            <span class="t-nu">2</span> | <span class="t-nu">3</span> =&gt; <span class="t-st">"二或三"</span>,
+            v <span class="t-kw">if</span> v % <span class="t-nu">2</span> == <span class="t-nu">0</span> =&gt; <span class="t-st">"偶数"</span>,
+            _ =&gt; <span class="t-st">"其他"</span>,
+        };
+        <span class="t-mc">println!</span>(<span class="t-st">"{x} -&gt; {label}"</span>);
+    }
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">7 是奇数
+平方首次超过 50 的整数是 8
+3 -&gt; 2 -&gt; 1 -&gt; 发射！
+1+2+...+10 = 55
+1 -&gt; 一
+2 -&gt; 二或三
+3 -&gt; 二或三
+4 -&gt; 偶数
+5 -&gt; 其他</pre></figure>
+
+      <h3>三种循环怎么选</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>关键字</span></th><th><span>什么时候用</span></th><th><span>典型写法</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>for</code></span></td><td><span><strong>首选</strong>，遍历已知范围或集合</span></td><td><span><code>for i in 1..=10 { }</code>　<code>for x in &amp;v { }</code></span></td></tr>
+          <tr><td><span><code>while</code></span></td><td><span>条件驱动，次数不确定</span></td><td><span><code>while n &gt; 0 { n -= 1; }</code></span></td></tr>
+          <tr><td><span><code>loop</code></span></td><td><span>死循环，靠 <code>break</code> 退出，可带返回值</span></td><td><span><code>let r = loop { if ok { break 1; } };</code></span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <p>区间写法有两个容易混的点：<code class="inline">1..10</code> 是<strong>左闭右开</strong>（1 到 9），<code class="inline">1..=10</code> 才包含 10。遍历数组时不要用下标循环，直接 <code class="inline">for x in &amp;arr</code> 更安全也更快。</p>
+
+      <h3>嵌套循环怎么一次跳出来</h3>
+      <p>给循环贴标签，<code class="inline">break 'outer;</code> 就能直接跳出外层：</p>
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">s7_label.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 带标签的 break：一次跳出多层循环</span>
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    'outer: <span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-nu">1</span>..=<span class="t-nu">3</span> {
+        <span class="t-kw">for</span> j <span class="t-kw">in</span> <span class="t-nu">1</span>..=<span class="t-nu">3</span> {
+            <span class="t-kw">if</span> i * j == <span class="t-nu">4</span> {
+                <span class="t-mc">println!</span>(<span class="t-st">"找到 i={i}, j={j}，直接跳出两层循环"</span>);
+                <span class="t-kw">break</span> 'outer;
+            }
+        }
+    }
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">找到 i=2, j=2，直接跳出两层循环</pre></figure>
+
+      <div class="note">
+        <p><b>match 先了解个大概：</b>上面代码里的 <code>match</code> 比 C 的 switch 强得多——能匹配区间、能绑定变量、能加守卫条件，而且<strong>必须穷尽所有情况</strong>，漏了编译器会报错。第 12 章专门讲。</p>
+      </div>
+    </section>
+
+    <!-- ============ 09 ============ -->
+    <section class="ch c3" id="ch09">
+      <div class="ch-head"><span class="ch-no">09</span><h2 class="sec">所有权：Rust 的灵魂</h2></div>
+      <p class="sec-note">这一章值回全部学费，建议读两遍</p>
+
+      <p class="lead-in">其他语言要么靠 GC 定期清扫垃圾，要么让你手动 free。Rust 选了第三条路：<strong>每个值只有一个主人</strong>，主人离开作用域，值就自动销毁。没有运行时开销，也不会忘记释放。</p>
+
+      <h3>三条规则（背下来）</h3>
+      <ol class="steps">
+        <li>每个值都有一个<strong>所有者</strong>（owner）。</li>
+        <li>同一时刻<strong>只能有一个</strong>所有者。</li>
+        <li>所有者<strong>离开作用域</strong>时，值被自动释放（调用 <code class="inline">drop</code>）。</li>
+      </ol>
+
+      <h3>为什么 String 需要“所有权”</h3>
+      <p>像 <code class="inline">i32</code> 这种定长类型直接放在栈上，复制一份很便宜。但 <code class="inline">String</code> 的字符内容存在堆上，变量本身只记录三个信息：指向堆的指针、长度、容量。</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 720 240" role="img" aria-label="String 在栈和堆上的内存布局">
+          <text x="40" y="32" font-size="12" font-weight="700" fill="#3d434e">栈 stack（大小固定）</text>
+          <text x="440" y="32" font-size="12" font-weight="700" fill="#0e7490">堆 heap（动态分配）</text>
+
+          <rect x="40" y="46" width="210" height="132" rx="10" fill="#fff2f9" stroke="#f7dfec"/>
+          <line x1="40" y1="90" x2="250" y2="90" stroke="#f7dfec"/>
+          <line x1="40" y1="134" x2="250" y2="134" stroke="#f7dfec"/>
+          <text x="54" y="74" font-size="12" font-family="ui-monospace,Consolas,monospace" fill="#a3164f">ptr</text>
+          <text x="120" y="74" font-size="11.5" font-family="ui-monospace,Consolas,monospace" fill="#4c525e">0x7ffd…e0</text>
+          <text x="54" y="118" font-size="12" font-family="ui-monospace,Consolas,monospace" fill="#a3164f">len</text>
+          <text x="120" y="118" font-size="11.5" font-family="ui-monospace,Consolas,monospace" fill="#4c525e">5</text>
+          <text x="54" y="162" font-size="12" font-family="ui-monospace,Consolas,monospace" fill="#a3164f">cap</text>
+          <text x="120" y="162" font-size="11.5" font-family="ui-monospace,Consolas,monospace" fill="#4c525e">5</text>
+          <text x="40" y="200" font-size="10.5" fill="#7b8290">变量本体只占 24 字节（指针 + 长度 + 容量）</text>
+
+          <path d="M250 68 H330 V112 H436" fill="none" stroke="#ff2e93" stroke-width="1.6"/>
+          <path d="M436 112 l-9 -4 v8 z" fill="#ff2e93"/>
+
+          <rect x="440" y="92" width="200" height="40" rx="6" fill="#e0f7fc" stroke="#b6eef5"/>
+          <text x="470" y="118" font-size="14" font-family="ui-monospace,Consolas,monospace" fill="#0e7490">h e l l o</text>
+          <text x="440" y="152" font-size="10.5" fill="#7b8290">5 个 UTF-8 字节，没有结尾的 \0</text>
+          <text x="440" y="170" font-size="10.5" fill="#7b8290">中文一个字通常占 3 字节</text>
+        </svg>
+        <figcaption>图 9-1　<code>let s = String::from("hello");</code> 之后的内存状态</figcaption>
+      </figure>
+
+      <p>如果允许两个变量同时“拥有”这块堆内存，两者都会在作用域结束时释放它——这就是 C 语言里臭名昭著的 <strong>double free</strong>。Rust 干脆规定：赋值时把所有权<strong>搬走</strong>（move），原来的变量立即失效。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">06_ownership.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 所有权：ownership.rs</span>
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-cm">// 1) 栈上的简单类型是 Copy 语义：赋值等于复制</span>
+    <span class="t-kw">let</span> a = <span class="t-nu">5</span>;
+    <span class="t-kw">let</span> b = a;
+    <span class="t-mc">println!</span>(<span class="t-st">"a={a}, b={b}   两个都还能用"</span>);
+
+    <span class="t-cm">// 2) 堆上的 String 是移动语义：赋值等于搬家</span>
+    <span class="t-kw">let</span> s1 = <span class="t-ty">String</span>::from(<span class="t-st">"hello"</span>);
+    <span class="t-kw">let</span> s2 = s1;                     <span class="t-cm">// 所有权从 s1 移动到 s2</span>
+    <span class="t-cm">// println!("{s1}");             // ← 取消注释会编译报错：borrow of moved value</span>
+    <span class="t-mc">println!</span>(<span class="t-st">"s2={s2}   此时 s1 已经失效"</span>);
+
+    <span class="t-cm">// 3) 真想留两份，就显式 clone（会复制堆上的数据）</span>
+    <span class="t-kw">let</span> s3 = <span class="t-ty">String</span>::from(<span class="t-st">"rust"</span>);
+    <span class="t-kw">let</span> s4 = s3.clone();
+    <span class="t-mc">println!</span>(<span class="t-st">"s3={s3}, s4={s4}"</span>);
+
+    <span class="t-cm">// 4) 传参给函数也会发生移动</span>
+    <span class="t-kw">let</span> s5 = <span class="t-ty">String</span>::from(<span class="t-st">"交给函数"</span>);
+    take(s5);
+    <span class="t-cm">// println!("{s5}");             // ← 同样报错：值已经被移走</span>
+
+    <span class="t-cm">// 5) 函数可以通过返回值把所有权交回来</span>
+    <span class="t-kw">let</span> s6 = give_back(<span class="t-ty">String</span>::from(<span class="t-st">"a"</span>));
+    <span class="t-kw">let</span> s6 = give_back(s6);
+    <span class="t-mc">println!</span>(<span class="t-st">"s6={s6}"</span>);
+
+    <span class="t-cm">// 6) 离开作用域自动释放，不需要 free / close</span>
+    {
+        <span class="t-kw">let</span> scoped = <span class="t-ty">String</span>::from(<span class="t-st">"块内变量"</span>);
+        <span class="t-mc">println!</span>(<span class="t-st">"块内可见：{scoped}"</span>);
+    }
+    <span class="t-cm">// println!("{scoped}");         // ← 出了大括号就没了</span>
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">take</span>(s: <span class="t-ty">String</span>) {
+    <span class="t-mc">println!</span>(<span class="t-st">"take 收到：{s}（函数结束时自动释放）"</span>);
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">give_back</span>(s: <span class="t-ty">String</span>) -&gt; <span class="t-ty">String</span> {
+    s + <span class="t-st">"b"</span>                          <span class="t-cm">// String + &amp;str 返回新的 String</span>
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">a=5, b=5   两个都还能用
+s2=hello   此时 s1 已经失效
+s3=rust, s4=rust
+take 收到：交给函数（函数结束时自动释放）
+s6=abb
+块内可见：块内变量</pre></figure>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 720 216" role="img" aria-label="所有权移动示意">
+          <text x="40" y="26" font-size="11.5" font-family="ui-monospace,Consolas,monospace" fill="#7b8290">let s1 = String::from("hello");</text>
+          <rect x="40" y="42" width="130" height="48" rx="8" fill="#e0f7fc" stroke="#b6eef5"/>
+          <text x="62" y="71" font-size="13" font-weight="700" fill="#0e7490">s1</text>
+          <path d="M170 66 H246" stroke="#ff2e93" stroke-width="1.6"/>
+          <path d="M252 66 l-9 -4 v8 z" fill="#ff2e93"/>
+          <rect x="256" y="42" width="180" height="48" rx="8" fill="#fff" stroke="#f7dfec"/>
+          <text x="284" y="71" font-size="12.5" font-family="ui-monospace,Consolas,monospace" fill="#3d434e">"hello"</text>
+          <text x="470" y="70" font-size="11" fill="#7b8290">← 堆上只有一份数据</text>
+
+          <text x="40" y="126" font-size="11.5" font-family="ui-monospace,Consolas,monospace" fill="#7b8290">let s2 = s1;　// 所有权转移，s1 失效</text>
+          <rect x="40" y="142" width="130" height="48" rx="8" fill="#fff6fb" stroke="#eccfe0" stroke-dasharray="4 3"/>
+          <text x="62" y="171" font-size="13" font-weight="700" fill="#9a8fa0" text-decoration="line-through">s1</text>
+          <text x="100" y="171" font-size="12" fill="#dc2626">✗</text>
+          <path d="M170 166 H196" stroke="#b9a7b6" stroke-width="1.3" stroke-dasharray="3 3"/>
+          <path d="M200 166 l-8 -4 v8 z" fill="#b9a7b6"/>
+          <rect x="204" y="142" width="130" height="48" rx="8" fill="#e0f7fc" stroke="#b6eef5"/>
+          <text x="226" y="171" font-size="13" font-weight="700" fill="#0e7490">s2</text>
+          <path d="M334 166 H356" stroke="#ff2e93" stroke-width="1.6"/>
+          <path d="M362 166 l-9 -4 v8 z" fill="#ff2e93"/>
+          <rect x="366" y="142" width="180" height="48" rx="8" fill="#fff" stroke="#f7dfec"/>
+          <text x="394" y="171" font-size="12.5" font-family="ui-monospace,Consolas,monospace" fill="#3d434e">"hello"</text>
+          <text x="366" y="208" font-size="11" fill="#7b8290">堆上的数据没变，只是换了主人</text>
+        </svg>
+        <figcaption>图 9-2　赋值不是复制，而是把“钥匙”交给另一个变量</figcaption>
+      </figure>
+
+      <h3>Copy 与 Clone：什么时候不用搬</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span></span></th><th><span>Copy 类型</span></th><th><span>Move 类型</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>包含</span></td><td><span>所有整数、浮点、<code>bool</code>、<code>char</code>、<code>&amp;T</code>，以及全部由它们组成的元组/数组</span></td><td><span><code>String</code>、<code>Vec</code>、<code>HashMap</code>、自己定义且含堆数据的 <code>struct</code></span></td></tr>
+          <tr><td><span>赋值时</span></td><td><span>按位复制，两个变量都能继续用</span></td><td><span>所有权转移，原变量失效</span></td></tr>
+          <tr><td><span>想留两份</span></td><td><span>不用管</span></td><td><span>显式调用 <code>.clone()</code>（会复制堆数据，有代价）</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>看一眼真实的报错</h3>
+      <p>如果把 <code class="inline">06_ownership.rs</code> 里注释掉的那行 <code class="inline">println!("{s1}");</code> 取消注释，会得到：</p>
+      <figure class="outblock"><div class="out-cap">编译报错（真实输出）</div><pre class="out"><span class="err">error[E0382]: borrow of moved value: `s1`</span>
+<span class="path"> --&gt; C:\Users\33593\Doubao\chats\2026-11-23\new-chat\rust-course-src\err1_move.rs:5:16</span>
+  |
+3 |     let s1 = String::from("hello");
+  |         -- move occurs because `s1` has type `String`, which does not implement the `Copy` trait
+4 |     let s2 = s1;
+  |              -- value moved here
+5 |     println!("{s1}");
+<span class="caret">  |                ^^ value borrowed here after move</span>
+  |
+<span class="hint">help: consider cloning the value if the performance cost is acceptable</span>
+  |
+4 |     let s2 = s1.clone();
+  |                ++++++++
+
+warning: unused variable: `s2`
+<span class="path"> --&gt; C:\Users\33593\Doubao\chats\2026-11-23\new-chat\rust-course-src\err1_move.rs:4:9</span>
+  |
+4 |     let s2 = s1;
+<span class="caret">  |         ^^ help: if this is intentional, prefix it with an underscore: `_s2`</span>
+  |
+<span class="hint">  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default</span>
+
+<span class="err">error: aborting due to 1 previous error; 1 warning emitted</span>
+
+For more information about this error, try `rustc --explain E0382`.</pre></figure>
+
+      <p>这三行信息足够定位任何“借用后移动”的问题：<strong>为什么被移动</strong>（String 没有实现 Copy）、<strong>在哪移动的</strong>（<code>let s2 = s1;</code>）、<strong>在哪又用了</strong>（<code>println!</code>），最后一句话还给了修法。</p>
+
+      <div class="key">
+        <p><b>实战心法：</b>看到 <code>borrow of moved value</code>，先问自己“这个值到底该归谁”。要么让它继续当主人（传引用 <code>&amp;s</code>），要么真的需要两份（<code>.clone()</code>），要么让函数把所有权还回来（返回它）。别一上来就 clone，那是把问题藏起来。</p>
+      </div>
+
+      <div class="note">
+        <p><b>作用域与 drop：</b>值在离开 <code>{}</code> 时按<strong>声明顺序的逆序</strong>销毁，行为和 C++ 的 RAII 一样。打开的文件、网络连接、锁都会自动释放，不需要 finally，也不会漏。</p>
+      </div>
+    </section>
+
+    <!-- ============ 10 ============ -->
+    <section class="ch c4" id="ch10">
+      <div class="ch-head"><span class="ch-no">10</span><h2 class="sec">借用与引用：不搬家的访问方式</h2></div>
+      <p class="sec-note">大多数时候你不该交出所有权，而是“借”</p>
+
+      <p class="lead-in">每次都 move 太麻烦——打印一下、算个长度，凭什么把字符串送人？<strong>引用</strong>（reference）就是借用：拿到数据的访问权，但不拥有它，用完就还。</p>
+
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>写法</span></th><th><span>名称</span></th><th><span>能做什么</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>&amp;T</code> / <code>&amp;s</code></span></td><td><span>不可变引用（共享借用）</span></td><td><span>只能读，可以有任意多个同时存在</span></td></tr>
+          <tr><td><span><code>&amp;mut T</code> / <code>&amp;mut s</code></span></td><td><span>可变引用（独占借用）</span></td><td><span>能读能改，同一时刻只能有一个</span></td></tr>
+          <tr><td><span><code>*p</code></span></td><td><span>解引用</span></td><td><span>取出引用指向的值；方法调用会自动解引用，通常不用写</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>借用检查器到底在检查什么</h3>
+      <figure class="diagram">
+        <svg viewBox="0 0 720 250" role="img" aria-label="借用规则示意">
+          <text x="18" y="48" font-size="11.5" fill="#3d434e">① 多个只读借用</text>
+          <rect x="150" y="28" width="270" height="22" rx="6" fill="#cfe9ff" stroke="#a9cbff"/>
+          <text x="164" y="43" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="#1f4f76">&amp;s</text>
+          <rect x="200" y="54" width="270" height="22" rx="6" fill="#cfe9ff" stroke="#a9cbff"/>
+          <text x="214" y="69" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="#1f4f76">&amp;s</text>
+          <text x="646" y="58" font-size="16" fill="#15803d">✓</text>
+
+          <text x="18" y="120" font-size="11.5" fill="#3d434e">② 一个可变借用</text>
+          <rect x="150" y="100" width="300" height="26" rx="6" fill="#ffd2e7" stroke="#ffbfdc"/>
+          <text x="164" y="117" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="#a3164f">&amp;mut s</text>
+          <text x="646" y="118" font-size="16" fill="#15803d">✓</text>
+
+          <text x="18" y="192" font-size="11.5" fill="#3d434e">③ 只读 + 可变混用</text>
+          <rect x="150" y="168" width="210" height="24" rx="6" fill="#cfe9ff" stroke="#a9cbff"/>
+          <text x="164" y="184" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="#1f4f76">&amp;s</text>
+          <rect x="270" y="196" width="240" height="24" rx="6" fill="#ffd2e7" stroke="#ffbfdc"/>
+          <text x="284" y="212" font-size="11" font-family="ui-monospace,Consolas,monospace" fill="#a3164f">&amp;mut s</text>
+          <rect x="270" y="164" width="140" height="60" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <text x="592" y="196" font-size="16" fill="#dc2626">✗</text>
+          <text x="470" y="232" font-size="10.5" fill="#dc2626">同一时间段重叠 → E0502</text>
+
+          <line x1="150" y1="246" x2="700" y2="246" stroke="#eccfe0" stroke-width="1.4"/>
+          <path d="M700 246 l-9 -4 v8 z" fill="#eccfe0"/>
+          <text x="18" y="250" font-size="10.5" fill="#9aa1ab">时间</text>
+        </svg>
+        <figcaption>图 10-1　借用规则：要读就随便来，要改写就必须独占</figcaption>
+      </figure>
+
+      <p>这条规则解决的是<strong>数据竞争</strong>：一边读一边改，读到的可能是改了一半的数据。Rust 直接让这种代码编译不通过，而不是等你在生产环境里偶发崩溃。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">07_borrow.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 借用与引用：borrow.rs</span>
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> s = <span class="t-ty">String</span>::from(<span class="t-st">"hello"</span>);
+
+    <span class="t-cm">// 不可变借用：可以有任意多个，只读</span>
+    <span class="t-kw">let</span> r1 = &amp;s;
+    <span class="t-kw">let</span> r2 = &amp;s;
+    <span class="t-mc">println!</span>(<span class="t-st">"同时读：{r1} / {r2}"</span>);
+
+    <span class="t-cm">// 可变借用：同一时刻只能有一个，且不能再叠加不可变借用</span>
+    <span class="t-kw">let</span> r3 = &amp;<span class="t-kw">mut</span> s;
+    r3.push_str(<span class="t-st">", world"</span>);
+    <span class="t-mc">println!</span>(<span class="t-st">"改完：{r3}"</span>);
+    <span class="t-cm">// 从这里开始 r3 不再使用，借用结束</span>
+
+    s.push(<span class="t-ch">'!'</span>);                     <span class="t-cm">// 现在可以直接改</span>
+    <span class="t-mc">println!</span>(<span class="t-st">"{s}"</span>);
+
+    <span class="t-cm">// 用 &amp;str 当参数：不夺走所有权，只借来看</span>
+    <span class="t-kw">let</span> len = char_count(&amp;s);
+    <span class="t-mc">println!</span>(<span class="t-st">"字符数 = {len}，s 仍然可用：{s}"</span>);
+
+    <span class="t-cm">// 用 &amp;mut 当参数：函数可以改调用者的变量</span>
+    append(&amp;<span class="t-kw">mut</span> s, <span class="t-st">" rust"</span>);
+    <span class="t-mc">println!</span>(<span class="t-st">"{s}"</span>);
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">char_count</span>(s: &amp;str) -&gt; usize {
+    s.chars().count()               <span class="t-cm">// 中文按字符数计算</span>
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">append</span>(s: &amp;<span class="t-kw">mut</span> <span class="t-ty">String</span>, tail: &amp;str) {
+    s.push_str(tail);
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">同时读：hello / hello
+改完：hello, world
+hello, world!
+字符数 = 13，s 仍然可用：hello, world!
+hello, world! rust</pre></figure>
+
+      <p>故意违反规则，编译器会这样说：</p>
+      <figure class="outblock"><div class="out-cap">编译报错（真实输出）</div><pre class="out"><span class="err">error[E0499]: cannot borrow `s` as mutable more than once at a time</span>
+<span class="path"> --&gt; C:\Users\33593\Doubao\chats\2026-11-23\new-chat\rust-course-src\err2_borrow.rs:5:13</span>
+  |
+4 |     let a = &amp;mut s;
+  |             ------ first mutable borrow occurs here
+5 |     let b = &amp;mut s;
+<span class="caret">  |             ^^^^^^ second mutable borrow occurs here</span>
+6 |     println!("{a} {b}");
+  |                - first borrow later used here
+
+<span class="err">error: aborting due to 1 previous error</span>
+
+For more information about this error, try `rustc --explain E0499`.</pre></figure>
+
+      <h3>切片：借用一段连续内存</h3>
+      <p>切片是“引用 + 范围”，不复制数据。字符串切片就是 <code class="inline">&amp;str</code>，数组切片是 <code class="inline">&amp;[T]</code>——这也是为什么函数参数推荐写 <code class="inline">&amp;str</code> 和 <code class="inline">&amp;[i32]</code>。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">s4_slice.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 切片：借用一段连续内存，不复制数据</span>
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-kw">let</span> text = <span class="t-ty">String</span>::from(<span class="t-st">"hello world"</span>);
+    <span class="t-kw">let</span> hello = &amp;text[<span class="t-nu">0</span>..<span class="t-nu">5</span>]; <span class="t-cm">// 字符串切片 &amp;str</span>
+    <span class="t-kw">let</span> world = &amp;text[<span class="t-nu">6</span>..];
+    <span class="t-mc">println!</span>(<span class="t-st">"{hello} | {world}"</span>);
+    <span class="t-mc">println!</span>(<span class="t-st">"原字符串仍可用：{text}"</span>);
+
+    <span class="t-kw">let</span> nums = [<span class="t-nu">10</span>, <span class="t-nu">20</span>, <span class="t-nu">30</span>, <span class="t-nu">40</span>, <span class="t-nu">50</span>];
+    <span class="t-kw">let</span> mid = &amp;nums[<span class="t-nu">1</span>..<span class="t-nu">4</span>]; <span class="t-cm">// 数组切片 &amp;[i32]</span>
+    <span class="t-mc">println!</span>(<span class="t-st">"中间一段：{:?}"</span>, mid);
+    <span class="t-mc">println!</span>(<span class="t-st">"这一段求和 = {}"</span>, sum(mid));
+}
+
+<span class="t-cm">// 参数用 &amp;[i32]：数组切片、Vec 都能传</span>
+<span class="t-kw">fn</span> <span class="t-fn">sum</span>(v: &amp;[i32]) -&gt; i32 {
+    v.iter().sum()
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">hello | world
+原字符串仍可用：hello world
+中间一段：[20, 30, 40]
+这一段求和 = 90</pre></figure>
+
+      <h3>生命周期：一句话说清</h3>
+      <p>当函数<strong>返回引用</strong>时，编译器需要知道这个引用能活多久，否则可能出现“引用比数据活得久”的悬垂指针。用 <code class="inline">'a</code> 标注即可：意思是“返回的引用和传入的引用活得一样长”。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">s1_lifetime.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 生命周期：告诉编译器“返回的引用跟输入活得一样久”</span>
+<span class="t-kw">fn</span> <span class="t-fn">longest</span>&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str {
+    <span class="t-kw">if</span> x.chars().count() &gt;= y.chars().count() {
+        x
+    } <span class="t-kw">else</span> {
+        y
+    }
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-kw">let</span> a = <span class="t-ty">String</span>::from(<span class="t-st">"编程"</span>);
+    <span class="t-kw">let</span> b = <span class="t-ty">String</span>::from(<span class="t-st">"Rust 语言"</span>);
+    <span class="t-mc">println!</span>(<span class="t-st">"更长的那个：{}"</span>, longest(&amp;a, &amp;b));
+
+    {
+        <span class="t-kw">let</span> short = <span class="t-ty">String</span>::from(<span class="t-st">"短"</span>);
+        <span class="t-mc">println!</span>(<span class="t-st">"和短字符串比较：{}"</span>, longest(&amp;a, &amp;short));
+    } <span class="t-cm">// short 在这里释放，不会留下悬垂引用</span>
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">更长的那个：Rust 语言
+和短字符串比较：编程</pre></figure>
+
+      <div class="note">
+        <p><b>别怕生命周期：</b>90% 的代码根本不用手写生命周期标注——编译器会自动推断。只在“函数返回引用”或“结构体里存引用”这两种情况才需要你出手。初学阶段遇到 E0106 之类的报错，先试试把返回值改成 <code>String</code>（拿所有权），问题立刻消失。</p>
+      </div>
+
+      <div class="warn">
+        <p><b>三个高频坑：</b>① 持有 <code>&amp;v</code> 的同时 <code>v.push(1)</code>（会扩容，旧引用失效）；② 在 <code>for x in &amp;v</code> 循环里修改 <code>v</code>；③ 返回了函数内部局部变量的引用。看到 E0502 / E0499 / E0515，基本都是这三类。</p>
+      </div>
+    </section>
+
+    <!-- ============ 11 ============ -->
+    <section class="ch c5" id="ch11">
+      <div class="ch-head"><span class="ch-no">11</span><h2 class="sec">结构体、枚举与 Option</h2></div>
+      <p class="sec-note">从这一章开始，你会写出真正“像项目”的代码</p>
+
+      <p class="lead-in">结构体把相关数据打包成一个新类型，<code class="inline">impl</code> 给它挂上方法。枚举负责表达“几种可能之一”，其中 <code class="inline">Option&lt;T&gt;</code> 是 Rust 用来取代 <code class="inline">null</code> 的杀手锏。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">08_struct.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 结构体与方法：struct_demo.rs</span>
+
+<span class="t-at">#[derive(Debug)]</span>                     <span class="t-cm">// 自动生成调试打印能力</span>
+<span class="t-kw">struct</span> <span class="t-ty">Student</span> {
+    name: <span class="t-ty">String</span>,
+    age: u32,
+    score: f64,
+}
+
+<span class="t-kw">impl</span> <span class="t-ty">Student</span> {
+    <span class="t-cm">// 关联函数：没有 self，常用作构造器</span>
+    <span class="t-kw">fn</span> <span class="t-fn">new</span>(name: &amp;str, age: u32, score: f64) -&gt; <span class="t-kw">Self</span> {
+        <span class="t-kw">Self</span> {
+            name: name.to_string(),   <span class="t-cm">// 字段简写以外的情况要显式转换</span>
+            age,
+            score,
+        }
+    }
+
+    <span class="t-cm">// 方法：第一个参数是 &amp;self，只读</span>
+    <span class="t-kw">fn</span> <span class="t-fn">is_pass</span>(&amp;<span class="t-kw">self</span>) -&gt; bool {
+        <span class="t-kw">self</span>.score &gt;= <span class="t-nu">60.0</span>
+    }
+
+    <span class="t-kw">fn</span> <span class="t-fn">level</span>(&amp;<span class="t-kw">self</span>) -&gt; char {
+        <span class="t-kw">match</span> <span class="t-kw">self</span>.score {
+            s <span class="t-kw">if</span> s &gt;= <span class="t-nu">90.0</span> =&gt; <span class="t-ch">'A'</span>,
+            s <span class="t-kw">if</span> s &gt;= <span class="t-nu">80.0</span> =&gt; <span class="t-ch">'B'</span>,
+            s <span class="t-kw">if</span> s &gt;= <span class="t-nu">70.0</span> =&gt; <span class="t-ch">'C'</span>,
+            s <span class="t-kw">if</span> s &gt;= <span class="t-nu">60.0</span> =&gt; <span class="t-ch">'D'</span>,
+            _ =&gt; <span class="t-ch">'F'</span>,
+        }
+    }
+
+    <span class="t-cm">// 要修改自己，参数写 &amp;mut self</span>
+    <span class="t-kw">fn</span> <span class="t-fn">add_bonus</span>(&amp;<span class="t-kw">mut</span> <span class="t-kw">self</span>, delta: f64) {
+        <span class="t-kw">self</span>.score = (<span class="t-kw">self</span>.score + delta).min(<span class="t-nu">100.0</span>);
+    }
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> s = <span class="t-ty">Student</span>::new(<span class="t-st">"小明"</span>, <span class="t-nu">19</span>, <span class="t-nu">58.0</span>);
+    <span class="t-mc">println!</span>(<span class="t-st">"初始：{:?}"</span>, s);
+    <span class="t-mc">println!</span>(<span class="t-st">"是否及格：{}"</span>, s.is_pass());
+
+    s.add_bonus(<span class="t-nu">35.0</span>);
+    <span class="t-mc">println!</span>(<span class="t-st">"加分后 {:.1} 分，等级 {}"</span>, s.score, s.level());
+
+    <span class="t-mc">println!</span>(<span class="t-st">"--- 美化输出 {:#?} ---"</span>, s);
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">初始：Student { name: "小明", age: 19, score: 58.0 }
+是否及格：false
+加分后 93.0 分，等级 A
+--- 美化输出 Student {
+    name: "小明",
+    age: 19,
+    score: 93.0,
+} ---</pre></figure>
+
+      <h3>结构体的四种写法</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>形式</span></th><th><span>定义</span></th><th><span>适用场景</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>具名字段</span></td><td><span><code>struct Student { name: String, age: u32 }</code></span></td><td><span>最常用，字段多时清晰</span></td></tr>
+          <tr><td><span>元组结构体</span></td><td><span><code>struct Point(f64, f64);</code></span></td><td><span>字段含义明确、不需要名字，如坐标、颜色</span></td></tr>
+          <tr><td><span>单元结构体</span></td><td><span><code>struct Marker;</code></span></td><td><span>只用来实现 Trait，不存数据</span></td></tr>
+          <tr><td><span>带 <code>derive</code></span></td><td><span><code>#[derive(Debug, Clone, PartialEq)]</code></span></td><td><span>自动生成打印、克隆、比较能力</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>方法与关联函数的区别</h3>
+      <p><code class="inline">impl</code> 块里可以放两类东西：第一个参数是 <code class="inline">&amp;self</code> / <code class="inline">&amp;mut self</code> / <code class="inline">self</code> 的，叫<strong>方法</strong>，用 <code class="inline">实例.方法()</code> 调用；没有 self 的，叫<strong>关联函数</strong>，用 <code class="inline">类型::函数()</code> 调用，通常当构造器（<code class="inline">Student::new(...)</code>）。</p>
+
+      <h3>枚举：一个类型，多种形态</h3>
+      <p>枚举的每个变体可以带不同类型的数据，这正是它比 C 的 enum 强大的地方——相当于“带标签的联合体”，而且使用它必须处理所有分支。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">09_enum_option.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 枚举与 Option：enum_option.rs</span>
+
+<span class="t-at">#[derive(Debug)]</span>
+<span class="t-kw">enum</span> <span class="t-ty">Shape</span> {
+    <span class="t-ty">Circle</span>(f64),                    <span class="t-cm">// 携带一个值</span>
+    <span class="t-ty">Rect</span> { w: f64, h: f64 },        <span class="t-cm">// 携带具名字段</span>
+    <span class="t-ty">Triangle</span>,                       <span class="t-cm">// 不带数据</span>
+}
+
+<span class="t-kw">impl</span> <span class="t-ty">Shape</span> {
+    <span class="t-kw">fn</span> <span class="t-fn">area</span>(&amp;<span class="t-kw">self</span>) -&gt; f64 {
+        <span class="t-kw">match</span> <span class="t-kw">self</span> {
+            <span class="t-ty">Shape</span>::<span class="t-ty">Circle</span>(r) =&gt; <span class="t-nu">3.14159</span> * r * r,
+            <span class="t-ty">Shape</span>::<span class="t-ty">Rect</span> { w, h } =&gt; w * h,
+            <span class="t-ty">Shape</span>::<span class="t-ty">Triangle</span> =&gt; <span class="t-nu">0.0</span>,
+        }
+    }
+}
+
+<span class="t-cm">// 用 Option&lt;T&gt; 表达“可能没有值”，取代 null</span>
+<span class="t-kw">fn</span> <span class="t-fn">find_score</span>(name: &amp;str) -&gt; <span class="t-ty">Option</span>&lt;u32&gt; {
+    <span class="t-kw">if</span> name == <span class="t-st">"小明"</span> { <span class="t-ty">Some</span>(<span class="t-nu">88</span>) } <span class="t-kw">else</span> { <span class="t-ty">None</span> }
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-kw">let</span> shapes = <span class="t-mc">vec!</span>[
+        <span class="t-ty">Shape</span>::<span class="t-ty">Circle</span>(<span class="t-nu">1.0</span>),
+        <span class="t-ty">Shape</span>::<span class="t-ty">Rect</span> { w: <span class="t-nu">2.0</span>, h: <span class="t-nu">3.0</span> },
+        <span class="t-ty">Shape</span>::<span class="t-ty">Triangle</span>,
+    ];
+    <span class="t-kw">for</span> s <span class="t-kw">in</span> &amp;shapes {
+        <span class="t-mc">println!</span>(<span class="t-st">"{:?} 的面积 = {:.2}"</span>, s, s.area());
+    }
+
+    <span class="t-cm">// 必须显式处理两种情况，空值不会被漏掉</span>
+    <span class="t-kw">match</span> find_score(<span class="t-st">"小明"</span>) {
+        <span class="t-ty">Some</span>(v) =&gt; <span class="t-mc">println!</span>(<span class="t-st">"查到成绩：{v}"</span>),
+        <span class="t-ty">None</span> =&gt; <span class="t-mc">println!</span>(<span class="t-st">"查无此人"</span>),
+    }
+    <span class="t-kw">match</span> find_score(<span class="t-st">"小红"</span>) {
+        <span class="t-ty">Some</span>(v) =&gt; <span class="t-mc">println!</span>(<span class="t-st">"查到成绩：{v}"</span>),
+        <span class="t-ty">None</span> =&gt; <span class="t-mc">println!</span>(<span class="t-st">"查无此人"</span>),
+    }
+
+    <span class="t-cm">// 常用组合子：给默认值、只在有值时执行</span>
+    <span class="t-mc">println!</span>(<span class="t-st">"默认值兜底：{}"</span>, find_score(<span class="t-st">"小红"</span>).unwrap_or(<span class="t-nu">0</span>));
+    <span class="t-kw">if</span> <span class="t-kw">let</span> <span class="t-ty">Some</span>(v) = find_score(<span class="t-st">"小明"</span>) {
+        <span class="t-mc">println!</span>(<span class="t-st">"if let 取到：{v}"</span>);
+    }
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">Circle(1.0) 的面积 = 3.14
+Rect { w: 2.0, h: 3.0 } 的面积 = 6.00
+Triangle 的面积 = 0.00
+查到成绩：88
+查无此人
+默认值兜底：0
+if let 取到：88</pre></figure>
+
+      <h3>Option：没有 null 的世界</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>方法</span></th><th><span>作用</span></th><th><span>没有值时</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>unwrap()</code></span></td><td><span>直接取值</span></td><td><span>panic，只适合“我确信有值”的原型阶段</span></td></tr>
+          <tr><td><span><code>unwrap_or(默认值)</code></span></td><td><span>取值，没值就用默认值</span></td><td><span>返回默认值</span></td></tr>
+          <tr><td><span><code>map(f)</code></span></td><td><span>有值时转换，没值仍为 None</span></td><td><span>None</span></td></tr>
+          <tr><td><span><code>and_then(f)</code></span></td><td><span>链式调用，f 也返回 Option</span></td><td><span>None</span></td></tr>
+          <tr><td><span><code>ok_or(错误)</code></span></td><td><span>转成 <code>Result</code>，便于用 <code>?</code></span></td><td><span>Err(错误)</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="key">
+        <p><b>为什么没有 null 更好：</b>在 Java/JS 里，一个可能为空的变量和一定非空的变量长得一样，忘了判就 NPE。在 Rust 里，<code>Option&lt;T&gt;</code> 和 <code>T</code> 是<strong>不同类型</strong>，想拿到里面的值就必须 <code>match</code> 或 <code>unwrap</code>——编译器逼着你面对“万一没有”。</p>
+      </div>
+    </section>
+
+    <!-- ============ 12 ============ -->
+    <section class="ch c6" id="ch12">
+      <div class="ch-head"><span class="ch-no">12</span><h2 class="sec">模式匹配与错误处理</h2></div>
+      <p class="sec-note">match 是 Rust 最强的一个关键字，值得单独一章</p>
+
+      <p class="lead-in">Rust 没有异常。<strong>能恢复的错误</strong>用 <code class="inline">Result&lt;T, E&gt;</code> 当普通返回值传；<strong>不能恢复的 bug</strong> 用 <code class="inline">panic!</code> 直接终止。分界线很清楚，代码也更好读。</p>
+
+      <h3>match 的四种常见用法</h3>
+      <ul>
+        <li><strong>匹配字面量</strong>：<code>match cmd { "add" =&gt; …, "done" =&gt; …, _ =&gt; … }</code></li>
+        <li><strong>匹配区间</strong>：<code>1..=5 =&gt; "小"</code>，比一长串 if 干净。</li>
+        <li><strong>绑定变量 + 守卫</strong>：<code>v if v % 2 == 0 =&gt; …</code></li>
+        <li><strong>拆解结构</strong>：<code>Shape::Rect { w, h } =&gt; w * h</code>，直接把字段取出来。</li>
+      </ul>
+      <p><code class="inline">_</code> 是通配符，表示“其他所有情况”。<strong>match 必须穷尽</strong>，漏了分支会编译失败——这是它比 switch 安全的核心原因。</p>
+
+      <h3>if let / let else：只关心一种情况时</h3>
+      <p>当 90% 的情况只有一个分支时，写完整 match 太啰嗦：</p>
+      <pre class="term"><span class="cmd">if let Some(v) = map.get(key) {</span>
+<span class="cmd">    println!("{v}");</span>
+<span class="cmd">}</span>
+
+<span class="cmd">let Some(v) = map.get(key) else {</span>
+<span class="cmd">    return;          // 不满足就提前退出</span>
+<span class="cmd">};</span></pre>
+
+      <h3>用 ? 把错误往上抛</h3>
+      <p><code class="inline">?</code> 是最常用的错误处理语法糖：成功就取出值继续，失败就立刻 <code class="inline">return Err(…)</code>，不用一层层写 match。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">10_result.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 错误处理：result.rs</span>
+<span class="t-kw">use</span> std::num::<span class="t-ty">ParseIntError</span>;
+
+<span class="t-cm">// ? 运算符：出错就提前返回，成功就取出里面的值</span>
+<span class="t-kw">fn</span> <span class="t-fn">parse_two</span>(a: &amp;str, b: &amp;str) -&gt; <span class="t-ty">Result</span>&lt;i32, <span class="t-ty">ParseIntError</span>&gt; {
+    <span class="t-kw">let</span> x: i32 = a.trim().parse()?;
+    <span class="t-kw">let</span> y: i32 = b.trim().parse()?;
+    <span class="t-ty">Ok</span>(x + y)
+}
+
+<span class="t-cm">// 自定义错误信息，用 Result 而不是 panic</span>
+<span class="t-kw">fn</span> <span class="t-fn">divide</span>(a: f64, b: f64) -&gt; <span class="t-ty">Result</span>&lt;f64, <span class="t-ty">String</span>&gt; {
+    <span class="t-kw">if</span> b == <span class="t-nu">0.0</span> {
+        <span class="t-kw">return</span> <span class="t-ty">Err</span>(<span class="t-ty">String</span>::from(<span class="t-st">"除数不能为 0"</span>));
+    }
+    <span class="t-ty">Ok</span>(a / b)
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-mc">println!</span>(<span class="t-st">"正常输入：{:?}"</span>, parse_two(<span class="t-st">"12"</span>, <span class="t-st">"30"</span>));
+    <span class="t-mc">println!</span>(<span class="t-st">"非法输入：{:?}"</span>, parse_two(<span class="t-st">"12"</span>, <span class="t-st">"三十"</span>));
+
+    <span class="t-kw">match</span> parse_two(<span class="t-st">"7"</span>, <span class="t-st">"8"</span>) {
+        <span class="t-ty">Ok</span>(v) =&gt; <span class="t-mc">println!</span>(<span class="t-st">"求和成功：{v}"</span>),
+        <span class="t-ty">Err</span>(e) =&gt; <span class="t-mc">println!</span>(<span class="t-st">"求和失败：{e}"</span>),
+    }
+
+    <span class="t-cm">// 工程里常用：失败时给兜底值 / 带上上下文直接终止</span>
+    <span class="t-mc">println!</span>(<span class="t-st">"兜底取值：{}"</span>, parse_two(<span class="t-st">"1"</span>, <span class="t-st">"2"</span>).unwrap_or(-<span class="t-nu">1</span>));
+    <span class="t-mc">println!</span>(<span class="t-st">"兜底取值：{}"</span>, parse_two(<span class="t-st">"1"</span>, <span class="t-st">"x"</span>).unwrap_or(-<span class="t-nu">1</span>));
+
+    <span class="t-kw">match</span> divide(<span class="t-nu">10.0</span>, <span class="t-nu">0.0</span>) {
+        <span class="t-ty">Ok</span>(v) =&gt; <span class="t-mc">println!</span>(<span class="t-st">"结果 = {v}"</span>),
+        <span class="t-ty">Err</span>(msg) =&gt; <span class="t-mc">println!</span>(<span class="t-st">"出错：{msg}"</span>),
+    }
+    <span class="t-mc">println!</span>(<span class="t-st">"正常除法：{:?}"</span>, divide(<span class="t-nu">10.0</span>, <span class="t-nu">4.0</span>));
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">正常输入：Ok(42)
+非法输入：Err(ParseIntError { kind: InvalidDigit })
+求和成功：15
+兜底取值：3
+兜底取值：-1
+出错：除数不能为 0
+正常除法：Ok(2.5)</pre></figure>
+
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>写法</span></th><th><span>出错时行为</span></th><th><span>用在哪</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>?</code></span></td><td><span>把错误返回给调用者</span></td><td><span>函数本身返回 <code>Result</code> 时，首选</span></td></tr>
+          <tr><td><span><code>unwrap_or(x)</code></span></td><td><span>用默认值代替</span></td><td><span>缺数据也能继续跑的场景</span></td></tr>
+          <tr><td><span><code>expect("说明")</code></span></td><td><span>panic，并打印你的说明</span></td><td><span>原型、示例、绝不该失败的路径</span></td></tr>
+          <tr><td><span><code>unwrap()</code></span></td><td><span>panic，信息很 bare</span></td><td><span>仅限学习和临时调试</span></td></tr>
+          <tr><td><span><code>match</code> / <code>if let</code></span></td><td><span>你自己决定怎么处理</span></td><td><span>需要分类处理不同错误时</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="warn">
+        <p><b>库代码里别 panic：</b>写给别人用的函数，出错要返回 <code>Err</code>，让调用方决定怎么办。只有“程序逻辑已经坏了、继续跑没意义”的情况才 panic，例如数组越界、断言失败。</p>
+      </div>
+
+      <div class="note">
+        <p><b>自定义错误：</b>小项目用 <code>String</code> 当错误类型就够（如上面的 <code>divide</code>）；稍大一点用 <code>enum MyError { Io(io::Error), Parse(ParseIntError) }</code> 并实现 <code>Display</code> 和 <code>From</code>；再大就直接上 <code>anyhow</code> / <code>thiserror</code> 这两个 crate。</p>
+      </div>
+    </section>
+
+    <!-- ============ 13 ============ -->
+    <section class="ch c1" id="ch13">
+      <div class="ch-head"><span class="ch-no">13</span><h2 class="sec">集合与迭代器</h2></div>
+      <p class="sec-note">写业务代码时，这两个东西用得比循环还多</p>
+
+      <p class="lead-in"><code class="inline">Vec</code> 是可变长数组，<code class="inline">HashMap</code> 是键值表。配合迭代器，你可以用一行链式调用取代一大段 for 循环——而且性能不输手写循环。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">11_collections.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 集合与迭代器：collections.rs</span>
+<span class="t-kw">use</span> std::collections::<span class="t-ty">HashMap</span>;
+
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-cm">// Vec：可变长数组</span>
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> v: <span class="t-ty">Vec</span>&lt;i32&gt; = <span class="t-mc">vec!</span>[<span class="t-nu">3</span>, <span class="t-nu">1</span>, <span class="t-nu">4</span>, <span class="t-nu">1</span>, <span class="t-nu">5</span>, <span class="t-nu">9</span>, <span class="t-nu">2</span>, <span class="t-nu">6</span>];
+    v.push(<span class="t-nu">5</span>);
+    v.sort();
+    <span class="t-mc">println!</span>(<span class="t-st">"排序后：{:?}"</span>, v);
+    <span class="t-mc">println!</span>(<span class="t-st">"长度 {}，最大值 {:?}"</span>, v.len(), v.iter().max());
+
+    <span class="t-cm">// 迭代器链：筛选 -&gt; 映射 -&gt; 汇总，不用写循环</span>
+    <span class="t-kw">let</span> even_sum: i32 = v.iter().filter(|x| *x % <span class="t-nu">2</span> == <span class="t-nu">0</span>).sum();
+    <span class="t-mc">println!</span>(<span class="t-st">"偶数之和 = {even_sum}"</span>);
+
+    <span class="t-kw">let</span> top3: <span class="t-ty">Vec</span>&lt;<span class="t-ty">String</span>&gt; = v.iter().rev().take(<span class="t-nu">3</span>).map(|x| <span class="t-mc">format!</span>(<span class="t-st">"{x}分"</span>)).collect();
+    <span class="t-mc">println!</span>(<span class="t-st">"最大的三个：{:?}"</span>, top3);
+
+    <span class="t-cm">// HashMap：键值对</span>
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> scores: <span class="t-ty">HashMap</span>&lt;&amp;str, u32&gt; = <span class="t-ty">HashMap</span>::new();
+    scores.insert(<span class="t-st">"小明"</span>, <span class="t-nu">88</span>);
+    scores.insert(<span class="t-st">"小红"</span>, <span class="t-nu">92</span>);
+    *scores.entry(<span class="t-st">"小明"</span>).or_insert(<span class="t-nu">0</span>) += <span class="t-nu">5</span>;      <span class="t-cm">// 有就加 5，没有就先插 0</span>
+
+    <span class="t-cm">// HashMap 遍历顺序不固定，展示前先排序</span>
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> pairs: <span class="t-ty">Vec</span>&lt;_&gt; = scores.iter().collect();
+    pairs.sort();
+    <span class="t-mc">println!</span>(<span class="t-st">"--- 成绩单 ---"</span>);
+    <span class="t-kw">for</span> (name, score) <span class="t-kw">in</span> pairs {
+        <span class="t-mc">println!</span>(<span class="t-st">"{name}: {score}"</span>);
+    }
+    <span class="t-mc">println!</span>(<span class="t-st">"查小明：{:?}"</span>, scores.get(<span class="t-st">"小明"</span>));
+    <span class="t-mc">println!</span>(<span class="t-st">"查小刚：{:?}"</span>, scores.get(<span class="t-st">"小刚"</span>));
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">排序后：[1, 1, 2, 3, 4, 5, 5, 6, 9]
+长度 9，最大值 Some(9)
+偶数之和 = 12
+最大的三个：["9分", "6分", "5分"]
+--- 成绩单 ---
+小明: 93
+小红: 92
+查小明：Some(93)
+查小刚：None</pre></figure>
+
+      <h3>Vec 的常用操作</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>操作</span></th><th><span>写法</span></th><th><span>说明</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>创建</span></td><td><span><code>vec![1, 2, 3]</code> / <code>Vec::new()</code></span></td><td><span>空 Vec 要标类型：<code>Vec&lt;i32&gt;::new()</code></span></td></tr>
+          <tr><td><span>追加</span></td><td><span><code>v.push(4)</code> / <code>v.extend([5, 6])</code></span></td><td><span>需要 <code>mut</code></span></td></tr>
+          <tr><td><span>安全取值</span></td><td><span><code>v.get(10)</code></span></td><td><span>返回 <code>Option&lt;&amp;T&gt;</code>，越界是 None 不会崩</span></td></tr>
+          <tr><td><span>删除</span></td><td><span><code>v.pop()</code> / <code>v.remove(i)</code></span></td><td><span>pop 从尾部取，remove 按下标删并前移</span></td></tr>
+          <tr><td><span>排序</span></td><td><span><code>v.sort()</code> / <code>v.sort_by_key(|x| …)</code></span></td><td><span>元素需实现 <code>Ord</code></span></td></tr>
+          <tr><td><span>查找</span></td><td><span><code>v.iter().position(|x| …)</code></span></td><td><span>返回 <code>Option&lt;usize&gt;</code></span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>迭代器的三种“起点”</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>方法</span></th><th><span>产出</span></th><th><span>是否消耗原集合</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>iter()</code></span></td><td><span><code>&amp;T</code></span></td><td><span>不消耗，只读</span></td></tr>
+          <tr><td><span><code>iter_mut()</code></span></td><td><span><code>&amp;mut T</code></span></td><td><span>不消耗，可改元素</span></td></tr>
+          <tr><td><span><code>into_iter()</code></span></td><td><span><code>T</code></span></td><td><span><strong>消耗</strong>，集合随后不可用</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <p>常用适配器：<code class="inline">map</code> 转换、<code class="inline">filter</code> 筛选、<code class="inline">take</code> / <code class="inline">skip</code> 截取、<code class="inline">rev</code> 反转、<code class="inline">enumerate</code> 带下标、<code class="inline">zip</code> 配对；常用终结器：<code class="inline">collect</code> 收集、<code class="inline">sum</code> / <code class="inline">count</code> / <code class="inline">max</code> / <code class="inline">any</code> / <code class="inline">find</code>。</p>
+
+      <div class="note">
+        <p><b>惰性求值：</b>迭代器只有被 <code>collect</code> / <code>sum</code> / <code>for</code> 消费时才真正开始计算。所以 <code>v.iter().map(...)</code> 本身什么也不做，不写终结器会得到 <code>unused_must_use</code> 警告。</p>
+      </div>
+
+      <div class="warn">
+        <p><b>collect 的类型标注：</b><code>let v: Vec&lt;i32&gt; = it.collect();</code> 因为 collect 能产出很多种集合（Vec、HashMap、String…），编译器猜不出来时必须告诉它你要什么。写成 <code>let v = it.collect::&lt;Vec&lt;i32&gt;&gt;();</code> 也一样。</p>
+      </div>
+    </section>
+
+    <!-- ============ 14 ============ -->
+    <section class="ch c2" id="ch14">
+      <div class="ch-head"><span class="ch-no">14</span><h2 class="sec">泛型、Trait 与模块</h2></div>
+      <p class="sec-note">让代码可复用、可替换、可拆分</p>
+
+      <p class="lead-in">泛型解决“一份代码适配多种类型”，Trait 解决“多种类型提供同一套能力”，模块解决“文件太大、名字打架”。这三样合起来，就是 Rust 的工程化基础。</p>
+
+      <h3>泛型函数：写一次，用到处</h3>
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">s5_generic.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 泛型函数：一份代码适配多种类型</span>
+<span class="t-kw">fn</span> <span class="t-fn">largest</span>&lt;<span class="t-ty">T</span>: <span class="t-ty">PartialOrd</span> + <span class="t-ty">Copy</span>&gt;(list: &amp;[<span class="t-ty">T</span>]) -&gt; <span class="t-ty">T</span> {
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> max = list[<span class="t-nu">0</span>];
+    <span class="t-kw">for</span> &amp;item <span class="t-kw">in</span> list {
+        <span class="t-kw">if</span> item &gt; max {
+            max = item;
+        }
+    }
+    max
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-kw">let</span> nums = [<span class="t-nu">34</span>, <span class="t-nu">7</span>, <span class="t-nu">91</span>, <span class="t-nu">25</span>];
+    <span class="t-mc">println!</span>(<span class="t-st">"最大整数 = {}"</span>, largest(&amp;nums));
+
+    <span class="t-kw">let</span> floats = [<span class="t-nu">1.5</span>, <span class="t-nu">9.25</span>, <span class="t-nu">3.0</span>];
+    <span class="t-mc">println!</span>(<span class="t-st">"最大浮点 = {}"</span>, largest(&amp;floats));
+
+    <span class="t-kw">let</span> chars = [<span class="t-ch">'a'</span>, <span class="t-ch">'Z'</span>, <span class="t-ch">'k'</span>];
+    <span class="t-mc">println!</span>(<span class="t-st">"最大字符 = {}"</span>, largest(&amp;chars));
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">最大整数 = 91
+最大浮点 = 9.25
+最大字符 = k</pre></figure>
+      <p><code class="inline">&lt;T: PartialOrd + Copy&gt;</code> 是<strong>Trait 约束</strong>：告诉编译器“T 必须能比较大小、能按位复制”，否则函数体里的 <code class="inline">&gt;</code> 和 <code class="inline">let mut max = list[0]</code> 都无法通过检查。</p>
+
+      <h3>Trait：定义一组共同能力</h3>
+      <p>如果你熟悉 Java 的 interface 或 Python 的鸭子类型，Trait 类似前者但更灵活：可以给默认实现、可以为已有类型补充实现（只要类型或 Trait 有一个是本地的）。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">s2_trait.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// Trait：定义一组“共同能力”，类似其他语言的接口</span>
+<span class="t-kw">trait</span> <span class="t-ty">Speak</span> {
+    <span class="t-kw">fn</span> <span class="t-fn">name</span>(&amp;<span class="t-kw">self</span>) -&gt; <span class="t-ty">String</span>;
+
+    <span class="t-cm">// 默认方法：实现了 name 就自动拥有 speak</span>
+    <span class="t-kw">fn</span> <span class="t-fn">speak</span>(&amp;<span class="t-kw">self</span>) -&gt; <span class="t-ty">String</span> {
+        <span class="t-mc">format!</span>(<span class="t-st">"{}说：你好！"</span>, <span class="t-kw">self</span>.name())
+    }
+}
+
+<span class="t-kw">struct</span> <span class="t-ty">Student</span> {
+    name: <span class="t-ty">String</span>,
+}
+
+<span class="t-kw">struct</span> <span class="t-ty">Robot</span> {
+    id: u32,
+}
+
+<span class="t-kw">impl</span> <span class="t-ty">Speak</span> <span class="t-kw">for</span> <span class="t-ty">Student</span> {
+    <span class="t-kw">fn</span> <span class="t-fn">name</span>(&amp;<span class="t-kw">self</span>) -&gt; <span class="t-ty">String</span> {
+        <span class="t-kw">self</span>.name.clone()
+    }
+}
+
+<span class="t-kw">impl</span> <span class="t-ty">Speak</span> <span class="t-kw">for</span> <span class="t-ty">Robot</span> {
+    <span class="t-kw">fn</span> <span class="t-fn">name</span>(&amp;<span class="t-kw">self</span>) -&gt; <span class="t-ty">String</span> {
+        <span class="t-mc">format!</span>(<span class="t-st">"机器人#{}"</span>, <span class="t-kw">self</span>.id)
+    }
+
+    <span class="t-cm">// 覆盖默认实现</span>
+    <span class="t-kw">fn</span> <span class="t-fn">speak</span>(&amp;<span class="t-kw">self</span>) -&gt; <span class="t-ty">String</span> {
+        <span class="t-mc">format!</span>(<span class="t-st">"{} 发出：哔——"</span>, <span class="t-kw">self</span>.name())
+    }
+}
+
+<span class="t-cm">// 泛型 + trait bound：只要实现了 Speak 就能传进来</span>
+<span class="t-kw">fn</span> <span class="t-fn">greet_all</span>&lt;<span class="t-ty">T</span>: <span class="t-ty">Speak</span>&gt;(items: &amp;[<span class="t-ty">T</span>]) {
+    <span class="t-kw">for</span> it <span class="t-kw">in</span> items {
+        <span class="t-mc">println!</span>(<span class="t-st">"{}"</span>, it.speak());
+    }
+}
+
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-kw">let</span> people = <span class="t-mc">vec!</span>[<span class="t-ty">Student</span> { name: <span class="t-ty">String</span>::from(<span class="t-st">"小明"</span>) }];
+    greet_all(&amp;people);
+
+    <span class="t-kw">let</span> robots = <span class="t-mc">vec!</span>[<span class="t-ty">Robot</span> { id: <span class="t-nu">7</span> }, <span class="t-ty">Robot</span> { id: <span class="t-nu">8</span> }];
+    greet_all(&amp;robots);
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">小明说：你好！
+机器人#7 发出：哔——
+机器人#8 发出：哔——</pre></figure>
+
+      <h3>模块：把代码切开</h3>
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">s3_mod.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 模块：把相关代码收进命名空间，避免重名</span>
+<span class="t-kw">mod</span> math {
+    <span class="t-cm">// 想被外部使用，必须加 pub</span>
+    <span class="t-kw">pub</span> <span class="t-kw">fn</span> <span class="t-fn">gcd</span>(a: u64, b: u64) -&gt; u64 {
+        <span class="t-kw">if</span> b == <span class="t-nu">0</span> { a } <span class="t-kw">else</span> { gcd(b, a % b) }
+    }
+
+    <span class="t-kw">pub</span> <span class="t-kw">mod</span> stats {
+        <span class="t-kw">pub</span> <span class="t-kw">fn</span> <span class="t-fn">mean</span>(v: &amp;[f64]) -&gt; f64 {
+            <span class="t-kw">if</span> v.is_empty() {
+                <span class="t-kw">return</span> <span class="t-nu">0.0</span>;
+            }
+            v.iter().sum::&lt;f64&gt;() / v.len() <span class="t-kw">as</span> f64
+        }
+    }
+}
+
+<span class="t-kw">use</span> math::stats::mean; <span class="t-cm">// 把常用路径引进来</span>
+
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-mc">println!</span>(<span class="t-st">"gcd(48, 18) = {}"</span>, math::gcd(<span class="t-nu">48</span>, <span class="t-nu">18</span>));
+    <span class="t-mc">println!</span>(<span class="t-st">"平均值 = {:.2}"</span>, mean(&amp;[<span class="t-nu">90.0</span>, <span class="t-nu">85.0</span>, <span class="t-nu">77.0</span>, <span class="t-nu">96.0</span>]));
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">gcd(48, 18) = 6
+平均值 = 87.00</pre></figure>
+
+      <p>模块可以嵌套，用 <code class="inline">pub</code> 控制可见性（默认私有），用 <code class="inline">use</code> 简化路径。多文件时，每个文件就是一个模块，用 <code class="inline">mod 文件名;</code> 挂到父模块上：</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 720 250" role="img" aria-label="多文件模块结构">
+          <rect x="255" y="16" width="200" height="52" rx="9" fill="#ffe5f2" stroke="#ffb8d9"/>
+          <text x="272" y="38" font-size="12.5" font-weight="700" fill="#a3164f">main.rs</text>
+          <text x="272" y="56" font-size="10.5" fill="#d97706">crate 根，程序入口在这</text>
+
+          <path d="M300 68 V104 H150 V134" fill="none" stroke="#eccfe0" stroke-width="1.4"/>
+          <path d="M150 134 l-4 -9 h8 z" fill="#eccfe0"/>
+          <path d="M360 68 V104 H560 V134" fill="none" stroke="#eccfe0" stroke-width="1.4"/>
+          <path d="M560 134 l-4 -9 h8 z" fill="#eccfe0"/>
+          <text x="176" y="98" font-size="10.5" font-family="ui-monospace,Consolas,monospace" fill="#7b8290">mod task;</text>
+          <text x="470" y="98" font-size="10.5" font-family="ui-monospace,Consolas,monospace" fill="#7b8290">mod store;</text>
+
+          <rect x="66" y="140" width="200" height="66" rx="9" fill="#e0f7fc" stroke="#b6eef5"/>
+          <text x="82" y="163" font-size="12.5" font-weight="700" fill="#0e7490">task.rs</text>
+          <text x="82" y="181" font-size="10.5" fill="#0f9ba8">pub struct Task</text>
+          <text x="82" y="197" font-size="10.5" fill="#0f9ba8">只关心“一条任务”</text>
+
+          <rect x="460" y="140" width="200" height="66" rx="9" fill="#e0f7fc" stroke="#b6eef5"/>
+          <text x="476" y="163" font-size="12.5" font-weight="700" fill="#0e7490">store.rs</text>
+          <text x="476" y="181" font-size="10.5" fill="#0f9ba8">pub struct TaskStore</text>
+          <text x="476" y="197" font-size="10.5" fill="#0f9ba8">只关心“一堆任务”</text>
+
+          <path d="M460 172 H360 Q330 172 320 190 H272" fill="none" stroke="#ff2e93" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M272 190 l9 -4 v8 z" fill="#ff2e93"/>
+          <text x="292" y="228" font-size="10.5" fill="#a3164f">use crate::task::Task;</text>
+          <text x="66" y="232" font-size="10.5" fill="#7b8290">兄弟模块之间也要通过 crate:: 访问</text>
+        </svg>
+        <figcaption>图 14-1　三个文件、三个模块，各管一件事：这就是第 16 章项目的骨架</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>拆分方式</span></th><th><span>写法</span></th><th><span>什么时候用</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>就近模块</span></td><td><span><code>mod math { … }</code> 写在同一文件里</span></td><td><span>几十行的小工具，不值得单独开文件</span></td></tr>
+          <tr><td><span>多文件模块</span></td><td><span><code>src/task.rs</code> + <code>mod task;</code></span></td><td><span>项目变大，按职责拆分（推荐）</span></td></tr>
+          <tr><td><span>子目录模块</span></td><td><span><code>src/store/mod.rs</code> + <code>src/store/io.rs</code></span></td><td><span>一个模块自己又有很多文件</span></td></tr>
+          <tr><td><span>独立 crate</span></td><td><span>workspace 里多个 package</span></td><td><span>要给别人复用，或拆成前后端</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="note">
+        <p><b>动态分发的取舍：</b><code>&amp;dyn Trait</code> / <code>Box&lt;dyn Trait&gt;</code> 可以在运行时存不同的类型（例如 Vec 里同时放圆形和矩形），代价是一次虚表跳转；泛型是编译期单态化，更快但会让二进制变大。类型种类固定时，用枚举通常比 dyn 更好。</p>
+      </div>
+    </section>
+
+    <!-- ============ 15 ============ -->
+    <section class="ch c3" id="ch15">
+      <div class="ch-head"><span class="ch-no">15</span><h2 class="sec">并发入门：敢写多线程</h2></div>
+      <p class="sec-note">数据竞争在编译期就被拦下，这是 Rust 最爽的地方</p>
+
+      <p class="lead-in">Rust 用标准库就能起线程、传消息、共享状态，不需要额外框架。更重要的是：<strong>忘记加锁的代码编译不过</strong>，而不是等到运行时偶发崩溃。</p>
+
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">12_threads.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// 并发：threads.rs</span>
+<span class="t-kw">use</span> std::sync::{<span class="t-ty">Arc</span>, <span class="t-ty">Mutex</span>, mpsc};
+<span class="t-kw">use</span> std::thread;
+
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() {
+    <span class="t-cm">// 1) 起一个线程算重活，join 拿回结果</span>
+    <span class="t-kw">let</span> handle = thread::spawn(|| {
+        <span class="t-kw">let</span> <span class="t-kw">mut</span> total: u64 = <span class="t-nu">0</span>;
+        <span class="t-kw">for</span> i <span class="t-kw">in</span> <span class="t-nu">1</span>..=<span class="t-nu">1_000_000</span> {
+            total += i;
+        }
+        total
+    });
+    <span class="t-mc">println!</span>(<span class="t-st">"1..=1000000 求和 = {}"</span>, handle.join().unwrap());
+
+    <span class="t-cm">// 2) move 把变量搬进线程（跨线程不能借用栈上数据）</span>
+    <span class="t-kw">let</span> msg = <span class="t-ty">String</span>::from(<span class="t-st">"来自主线程的数据"</span>);
+    <span class="t-kw">let</span> h2 = thread::spawn(<span class="t-kw">move</span> || <span class="t-mc">println!</span>(<span class="t-st">"子线程收到：{msg}"</span>));
+    h2.join().unwrap();
+
+    <span class="t-cm">// 3) 通道 mpsc：多个发送端，一个接收端</span>
+    <span class="t-kw">let</span> (tx, rx) = mpsc::channel();
+    <span class="t-kw">for</span> id <span class="t-kw">in</span> <span class="t-nu">1</span>..=<span class="t-nu">3</span> {
+        <span class="t-kw">let</span> tx = tx.clone();
+        thread::spawn(<span class="t-kw">move</span> || {
+            tx.send((id, <span class="t-mc">format!</span>(<span class="t-st">"工人{id} 完成任务"</span>))).unwrap();
+        });
+    }
+    drop(tx);                              <span class="t-cm">// 关掉主线程手里的发送端，循环才会结束</span>
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> results: <span class="t-ty">Vec</span>&lt;(u32, <span class="t-ty">String</span>)&gt; = rx.iter().collect();
+    results.sort();                        <span class="t-cm">// 线程完成顺序不固定，收齐后排序</span>
+    <span class="t-kw">for</span> (_, line) <span class="t-kw">in</span> results {
+        <span class="t-mc">println!</span>(<span class="t-st">"{line}"</span>);
+    }
+
+    <span class="t-cm">// 4) Arc + Mutex：多线程共享同一份可变数据</span>
+    <span class="t-kw">let</span> counter = <span class="t-ty">Arc</span>::new(<span class="t-ty">Mutex</span>::new(<span class="t-nu">0</span>));
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> handles = <span class="t-ty">Vec</span>::new();
+    <span class="t-kw">for</span> _ <span class="t-kw">in</span> <span class="t-nu">0</span>..<span class="t-nu">5</span> {
+        <span class="t-kw">let</span> c = <span class="t-ty">Arc</span>::clone(&amp;counter);
+        handles.push(thread::spawn(<span class="t-kw">move</span> || {
+            <span class="t-kw">let</span> <span class="t-kw">mut</span> n = c.lock().unwrap();
+            *n += <span class="t-nu">1</span>;                       <span class="t-cm">// 锁在离开作用域时自动释放</span>
+        }));
+    }
+    <span class="t-kw">for</span> h <span class="t-kw">in</span> handles {
+        h.join().unwrap();
+    }
+    <span class="t-mc">println!</span>(<span class="t-st">"5 个线程各加 1，最终 = {}"</span>, *counter.lock().unwrap());
+}</code></pre>
+</figure>
+      <figure class="outblock"><div class="out-cap">运行输出</div><pre class="out">1..=1000000 求和 = 500000500000
+子线程收到：来自主线程的数据
+工人1 完成任务
+工人2 完成任务
+工人3 完成任务
+5 个线程各加 1，最终 = 5</pre></figure>
+
+      <h3>三件套怎么选</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>工具</span></th><th><span>用途</span></th><th><span>特点</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>thread::spawn</code> + <code>join</code></span></td><td><span>开一个线程干活，等它结束拿返回值</span></td><td><span>最简单；闭包要用 <code>move</code> 拿走数据</span></td></tr>
+          <tr><td><span><code>mpsc::channel</code></span></td><td><span>线程之间传消息</span></td><td><span>多生产者单消费者，天然避免共享内存</span></td></tr>
+          <tr><td><span><code>Arc&lt;Mutex&lt;T&gt;&gt;</code></span></td><td><span>多线程共享同一份可变数据</span></td><td><span><code>Arc</code> 负责“多所有者”，<code>Mutex</code> 负责“排队访问”</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <p>两个自动 Trait 决定了类型能否跨线程：<code class="inline">Send</code>（可以转移给别的线程）和 <code class="inline">Sync</code>（可以被多个线程同时引用）。它们大多由编译器自动推导，你几乎不用手写——但正是它们在背后挡住了数据竞争。</p>
+
+      <div class="warn">
+        <p><b>两个高频坑：</b>① 闭包不加 <code>move</code> 会试图借用主线程的栈变量，编译报 <code>closure may outlive the current function</code>；② 用 <code>Arc&lt;Mutex&lt;T&gt;&gt;</code> 时忘了 <code>Arc::clone</code> 就把 <code>arc</code> move 进第一个线程，第二个线程没得用。记住：<strong>克隆的是指针，不是数据</strong>。</p>
+      </div>
+    </section>
+
+    <!-- ============ 16 ============ -->
+    <section class="ch c4" id="ch16">
+      <div class="ch-head"><span class="ch-no">16</span><h2 class="sec">项目实战：命令行待办清单</h2></div>
+      <p class="sec-note">把前面 15 章的知识点串成一个能用的程序</p>
+
+      <p class="lead-in">这个项目只有三个源文件、不到 120 行，却覆盖了：模块拆分、结构体与方法、<code class="inline">Vec</code> 与迭代器、<code class="inline">Option</code> 与 <code class="inline">Result</code>、命令行参数、文件读写、<code class="inline">? 传播错误</code>。<strong>能独立写出它，Rust 就算入门了。</strong></p>
+
+      <h3>需求</h3>
+      <ul class="checklist">
+        <li><code>cargo run</code>：列出当前所有任务</li>
+        <li><code>cargo run -- add "任务内容"</code>：新增一条</li>
+        <li><code>cargo run -- done 2</code>：把第 2 条标记为完成 / 取消完成</li>
+        <li><code>cargo run -- clear</code>：清空清单</li>
+        <li>数据存到 <code>todo.txt</code>，关掉程序再打开还在</li>
+      </ul>
+
+      <h3>工程结构</h3>
+      <pre class="term"><span class="dim">todo-app/</span>
+├── <span class="cmd">Cargo.toml</span>          <span class="dim"># 包名、版本、依赖（本例无第三方依赖）</span>
+└── <span class="cmd">src/</span>
+    ├── <span class="cmd">main.rs</span>          <span class="dim"># 入口：解析参数、调度</span>
+    ├── <span class="cmd">task.rs</span>          <span class="dim"># 一条任务：数据 + 显示</span>
+    └── <span class="cmd">store.rs</span>         <span class="dim"># 任务集合：增删改查 + 存盘</span></pre>
+
+      <h3>1. Cargo.toml</h3>
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">Cargo.toml</span><span class="lang">TOML</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-toml">[package]
+<span class="t-ty">name</span> = <span class="t-st">"todo-app"          # 包名，也就是生成的可执行文件名</span>
+<span class="t-ty">version</span> = <span class="t-st">"0.1.0"</span>
+<span class="t-ty">edition</span> = <span class="t-st">"2021"           # 使用的语言版本（不是编译器版本）</span>
+
+[dependencies]
+<span class="t-cm"># 第三方库写在这里，例如 later: serde = "1.0"</span>
+<span class="t-cm"># 本示例只用标准库，所以这里是空的</span></code></pre>
+</figure>
+
+      <h3>2. task.rs —— 一条任务</h3>
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">task.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// task.rs —— 只负责“一条任务”长什么样</span>
+<span class="t-at">#[derive(Debug, Clone)]</span>
+<span class="t-kw">pub</span> <span class="t-kw">struct</span> <span class="t-ty">Task</span> {
+    <span class="t-kw">pub</span> id: u32,
+    <span class="t-kw">pub</span> title: <span class="t-ty">String</span>,
+    <span class="t-kw">pub</span> done: bool,
+}
+
+<span class="t-kw">impl</span> <span class="t-ty">Task</span> {
+    <span class="t-kw">pub</span> <span class="t-kw">fn</span> <span class="t-fn">new</span>(id: u32, title: &amp;str) -&gt; <span class="t-kw">Self</span> {
+        <span class="t-kw">Self</span> {
+            id,
+            title: title.to_string(),
+            done: <span class="t-kw">false</span>,
+        }
+    }
+
+    <span class="t-kw">pub</span> <span class="t-kw">fn</span> <span class="t-fn">mark</span>(&amp;<span class="t-kw">self</span>) -&gt; &amp;'<span class="t-kw">static</span> str {
+        <span class="t-kw">if</span> <span class="t-kw">self</span>.done { <span class="t-st">"[x]"</span> } <span class="t-kw">else</span> { <span class="t-st">"[ ]"</span> }
+    }
+}
+
+<span class="t-cm">// 实现 Display，就能直接 println!("{task}")</span>
+<span class="t-kw">impl</span> std::fmt::<span class="t-ty">Display</span> <span class="t-kw">for</span> <span class="t-ty">Task</span> {
+    <span class="t-kw">fn</span> <span class="t-fn">fmt</span>(&amp;<span class="t-kw">self</span>, f: &amp;<span class="t-kw">mut</span> std::fmt::<span class="t-ty">Formatter</span>&lt;'_&gt;) -&gt; std::fmt::<span class="t-ty">Result</span> {
+        <span class="t-mc">write!</span>(f, <span class="t-st">"{} {}. {}"</span>, <span class="t-kw">self</span>.mark(), <span class="t-kw">self</span>.id, <span class="t-kw">self</span>.title)
+    }
+}</code></pre>
+</figure>
+
+      <h3>3. store.rs —— 一堆任务</h3>
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">store.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// store.rs —— 负责“一堆任务怎么管”，顺带做文件持久化</span>
+<span class="t-kw">use</span> <span class="t-kw">crate</span>::task::<span class="t-ty">Task</span>;
+<span class="t-kw">use</span> std::fs;
+
+<span class="t-kw">const</span> <span class="t-ty">FILE</span>: &amp;str = <span class="t-st">"todo.txt"</span>;       <span class="t-cm">// 数据就存在这个小文本文件里</span>
+
+<span class="t-kw">pub</span> <span class="t-kw">struct</span> <span class="t-ty">TaskStore</span> {
+    tasks: <span class="t-ty">Vec</span>&lt;<span class="t-ty">Task</span>&gt;,
+    next_id: u32,
+}
+
+<span class="t-kw">impl</span> <span class="t-ty">TaskStore</span> {
+    <span class="t-cm">// 从文件恢复清单；文件不存在就当空清单</span>
+    <span class="t-kw">pub</span> <span class="t-kw">fn</span> <span class="t-fn">load</span>() -&gt; <span class="t-kw">Self</span> {
+        <span class="t-kw">let</span> <span class="t-kw">mut</span> tasks = <span class="t-ty">Vec</span>::new();
+        <span class="t-kw">if</span> <span class="t-kw">let</span> <span class="t-ty">Ok</span>(content) = fs::read_to_string(<span class="t-ty">FILE</span>) {
+            <span class="t-kw">for</span> line <span class="t-kw">in</span> content.lines() {
+                <span class="t-kw">let</span> <span class="t-kw">mut</span> parts = line.splitn(<span class="t-nu">3</span>, <span class="t-ch">'|'</span>);
+                <span class="t-kw">if</span> <span class="t-kw">let</span> (<span class="t-ty">Some</span>(id), <span class="t-ty">Some</span>(done), <span class="t-ty">Some</span>(title)) =
+                    (parts.next(), parts.next(), parts.next())
+                {
+                    <span class="t-kw">if</span> <span class="t-kw">let</span> <span class="t-ty">Ok</span>(id) = id.parse::&lt;u32&gt;() {
+                        tasks.push(<span class="t-ty">Task</span> {
+                            id,
+                            title: title.to_string(),
+                            done: done == <span class="t-st">"1"</span>,
+                        });
+                    }
+                }
+            }
+        }
+        <span class="t-kw">let</span> next_id = tasks.iter().map(|t| t.id).max().unwrap_or(<span class="t-nu">0</span>) + <span class="t-nu">1</span>;
+        <span class="t-kw">Self</span> { tasks, next_id }
+    }
+
+    <span class="t-cm">// 写回文件；出错就把错误交给调用者</span>
+    <span class="t-kw">fn</span> <span class="t-fn">save</span>(&amp;<span class="t-kw">self</span>) -&gt; std::io::<span class="t-ty">Result</span>&lt;()&gt; {
+        <span class="t-kw">let</span> <span class="t-kw">mut</span> out = <span class="t-ty">String</span>::new();
+        <span class="t-kw">for</span> t <span class="t-kw">in</span> &amp;<span class="t-kw">self</span>.tasks {
+            <span class="t-kw">let</span> flag = <span class="t-kw">if</span> t.done { <span class="t-nu">1</span> } <span class="t-kw">else</span> { <span class="t-nu">0</span> };
+            out.push_str(&amp;<span class="t-mc">format!</span>(<span class="t-st">"{}|{}|{}\n"</span>, t.id, flag, t.title));
+        }
+        fs::write(<span class="t-ty">FILE</span>, out)
+    }
+
+    <span class="t-kw">pub</span> <span class="t-kw">fn</span> <span class="t-fn">add</span>(&amp;<span class="t-kw">mut</span> <span class="t-kw">self</span>, title: &amp;str) -&gt; std::io::<span class="t-ty">Result</span>&lt;()&gt; {
+        <span class="t-kw">let</span> task = <span class="t-ty">Task</span>::new(<span class="t-kw">self</span>.next_id, title);
+        <span class="t-kw">self</span>.next_id += <span class="t-nu">1</span>;
+        <span class="t-kw">self</span>.tasks.push(task);
+        <span class="t-kw">self</span>.save()
+    }
+
+    <span class="t-cm">// 找到对应 id 的任务，翻转完成状态</span>
+    <span class="t-kw">pub</span> <span class="t-kw">fn</span> <span class="t-fn">toggle</span>(&amp;<span class="t-kw">mut</span> <span class="t-kw">self</span>, id: u32) -&gt; std::io::<span class="t-ty">Result</span>&lt;()&gt; {
+        <span class="t-kw">if</span> <span class="t-kw">let</span> <span class="t-ty">Some</span>(t) = <span class="t-kw">self</span>.tasks.iter_mut().find(|t| t.id == id) {
+            t.done = !t.done;
+        }
+        <span class="t-kw">self</span>.save()
+    }
+
+    <span class="t-kw">pub</span> <span class="t-kw">fn</span> <span class="t-fn">list</span>(&amp;<span class="t-kw">self</span>) {
+        <span class="t-kw">let</span> done = <span class="t-kw">self</span>.tasks.iter().filter(|t| t.done).count();
+        <span class="t-mc">println!</span>(
+            <span class="t-st">"--- 待办清单（共 {} 项，已完成 {} 项）---"</span>,
+            <span class="t-kw">self</span>.tasks.len(),
+            done
+        );
+        <span class="t-kw">for</span> t <span class="t-kw">in</span> &amp;<span class="t-kw">self</span>.tasks {
+            <span class="t-mc">println!</span>(<span class="t-st">"{t}"</span>);
+        }
+    }
+}</code></pre>
+</figure>
+
+      <h3>4. main.rs —— 串起来</h3>
+      <figure class="codeblock">
+  <figcaption><span class="dot"></span><span class="fname">main.rs</span><span class="lang">RUST</span><button class="copy" type="button">复制</button></figcaption>
+<pre><code class="lang-rust"><span class="t-cm">// main.rs —— 程序入口：解析命令行参数，调用下层模块</span>
+<span class="t-kw">mod</span> store;
+<span class="t-kw">mod</span> task;
+
+<span class="t-kw">use</span> store::<span class="t-ty">TaskStore</span>;
+
+<span class="t-cm">// main 返回 Result：出错时打印错误并以非 0 状态退出</span>
+<span class="t-kw">fn</span> <span class="t-fn">main</span>() -&gt; <span class="t-ty">Result</span>&lt;(), <span class="t-ty">Box</span>&lt;<span class="t-kw">dyn</span> std::error::<span class="t-ty">Error</span>&gt;&gt; {
+    <span class="t-kw">let</span> args: <span class="t-ty">Vec</span>&lt;<span class="t-ty">String</span>&gt; = std::env::args().skip(<span class="t-nu">1</span>).collect();
+    <span class="t-kw">let</span> <span class="t-kw">mut</span> store = <span class="t-ty">TaskStore</span>::load();
+
+    <span class="t-kw">match</span> args.first().map(<span class="t-ty">String</span>::as_str) {
+        <span class="t-ty">None</span> =&gt; store.list(),                       <span class="t-cm">// 不带参数：列出清单</span>
+
+        <span class="t-ty">Some</span>(<span class="t-st">"add"</span>) =&gt; {
+            <span class="t-kw">let</span> title = args.get(<span class="t-nu">1</span>).map(<span class="t-ty">String</span>::as_str).unwrap_or(<span class="t-st">"未命名任务"</span>);
+            store.add(title)?;
+            store.list();
+        }
+
+        <span class="t-ty">Some</span>(<span class="t-st">"done"</span>) =&gt; <span class="t-kw">match</span> args.get(<span class="t-nu">1</span>).and_then(|s| s.parse::&lt;u32&gt;().ok()) {
+            <span class="t-ty">Some</span>(id) =&gt; {
+                store.toggle(id)?;
+                store.list();
+            }
+            <span class="t-ty">None</span> =&gt; <span class="t-mc">println!</span>(<span class="t-st">"请给出要完成的编号，例如：cargo run -- done 1"</span>),
+        },
+
+        <span class="t-ty">Some</span>(<span class="t-st">"clear"</span>) =&gt; {
+            std::fs::remove_file(<span class="t-st">"todo.txt"</span>).ok();
+            <span class="t-mc">println!</span>(<span class="t-st">"清单已清空"</span>);
+        }
+
+        <span class="t-ty">Some</span>(other) =&gt; <span class="t-mc">println!</span>(<span class="t-st">"未知命令：{other}（可用：add / done / clear）"</span>),
+    }
+
+    <span class="t-ty">Ok</span>(())
+}</code></pre>
+</figure>
+
+      <h3>5. 真实运行过程</h3>
+      <p>依次执行四条命令，观察清单的变化（数据落在 <code class="inline">todo.txt</code>，每次启动都会读回来）：</p>
+
+      <pre class="term"><span class="p">PS&gt;</span> <span class="cmd">cargo run -- add "读完《Rust 程序设计语言》第 4 章：所有权"</span>
+<span class="out">--- 待办清单（共 1 项，已完成 0 项）---
+[ ] 1. 读完《Rust 程序设计语言》第 4 章：所有权</span></pre>
+      <pre class="term"><span class="p">PS&gt;</span> <span class="cmd">cargo run -- add "手写一个命令行待办清单"</span>
+<span class="out">--- 待办清单（共 2 项，已完成 0 项）---
+[ ] 1. 读完《Rust 程序设计语言》第 4 章：所有权
+[ ] 2. 手写一个命令行待办清单</span></pre>
+      <pre class="term"><span class="p">PS&gt;</span> <span class="cmd">cargo run -- add "把代码推到 GitHub"</span>
+<span class="out">--- 待办清单（共 3 项，已完成 0 项）---
+[ ] 1. 读完《Rust 程序设计语言》第 4 章：所有权
+[ ] 2. 手写一个命令行待办清单
+[ ] 3. 把代码推到 GitHub</span></pre>
+      <pre class="term"><span class="p">PS&gt;</span> <span class="cmd">cargo run -- done 1</span>
+<span class="out">--- 待办清单（共 3 项，已完成 1 项）---
+[x] 1. 读完《Rust 程序设计语言》第 4 章：所有权
+[ ] 2. 手写一个命令行待办清单
+[ ] 3. 把代码推到 GitHub</span></pre>
+      <pre class="term"><span class="p">PS&gt;</span> <span class="cmd">cargo run</span>
+<span class="out">--- 待办清单（共 3 项，已完成 1 项）---
+[x] 1. 读完《Rust 程序设计语言》第 4 章：所有权
+[ ] 2. 手写一个命令行待办清单
+[ ] 3. 把代码推到 GitHub</span></pre>
+
+      <h3>这个项目串起了哪些知识点</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>代码位置</span></th><th><span>用到的知识</span></th><th><span>对应章节</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>Task { id, title, done }</code></span></td><td><span>结构体、字段类型、<code>String</code> 与 <code>&amp;str</code></span></td><td><span>第 6、11 章</span></td></tr>
+          <tr><td><span><code>impl fmt::Display for Task</code></span></td><td><span>Trait 实现、<code>write!</code> 宏</span></td><td><span>第 14 章</span></td></tr>
+          <tr><td><span><code>&amp;self</code> / <code>&amp;mut self</code></span></td><td><span>方法、借用</span></td><td><span>第 10、11 章</span></td></tr>
+          <tr><td><span><code>iter_mut().find(|t| t.id == id)</code></span></td><td><span>迭代器链、<code>Option</code></span></td><td><span>第 12、13 章</span></td></tr>
+          <tr><td><span><code>fn add(...) -&gt; io::Result&lt;()&gt;</code> + <code>?</code></span></td><td><span>错误传播</span></td><td><span>第 12 章</span></td></tr>
+          <tr><td><span><code>std::env::args()</code>、<code>fs::read_to_string</code></span></td><td><span>标准库、文件读写</span></td><td><span>第 13、16 章</span></td></tr>
+          <tr><td><span><code>mod task; mod store;</code></span></td><td><span>模块拆分、<code>pub</code> 可见性</span></td><td><span>第 14 章</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="key">
+        <p><b>怎么自己跑起来：</b>在任意目录执行 <code>cargo new todo-app</code>，把上面四个文件的内容分别写进 <code>Cargo.toml</code> 和 <code>src/</code> 下的三个文件，然后 <code>cargo run</code>。没有第三方依赖，不需要联网。</p>
+      </div>
+
+      <div class="note">
+        <p><b>可以继续加的功能：</b>① <code>delete 编号</code> 删除一条；② 给任务加优先级和截止日期；③ 用 tab 分隔改成 JSON（需要 <code>serde</code>）；④ 加 <code>--all</code> / <code>--pending</code> 过滤；⑤ 用 <code>cargo test</code> 给 <code>TaskStore</code> 写单元测试。</p>
+      </div>
+    </section>
+
+    <!-- ============ 17 ============ -->
+    <section class="ch c5" id="ch17">
+      <div class="ch-head"><span class="ch-no">17</span><h2 class="sec">报错速查与调试</h2></div>
+      <p class="sec-note">Rust 的报错质量在主流语言里数一数二，学会读它等于请了个免费老师</p>
+
+      <p class="lead-in">前面几章已经看过三段真实报错。这一章把它变成一套方法：<strong>报错的结构 → 高频错误码 → 调试工具箱</strong>。以后再遇到红字，不用慌。</p>
+
+      <h3>一条报错由四部分组成</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>部分</span></th><th><span>长什么样</span></th><th><span>怎么用</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>错误码</span></td><td><span><code>error[E0382]</code></span></td><td><span>把它丢进搜索引擎或 <code>rustc --explain E0382</code>，有官方长文解释</span></td></tr>
+          <tr><td><span>位置</span></td><td><span><code>--&gt; src/main.rs:5:16</code></span></td><td><span>文件 : 行 : 列，编辑器里直接跳过去</span></td></tr>
+          <tr><td><span>标注</span></td><td><span><code>^^^</code> 和旁边的说明文字</span></td><td><span>精确指出是哪个词有问题，以及“为什么”</span></td></tr>
+          <tr><td><span>建议</span></td><td><span><code>help: consider cloning…</code></span></td><td><span>80% 的情况照做就能过，先看它</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>新手最常撞的十个错误码</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>错误码</span></th><th><span>报错关键词</span></th><th><span>真实原因</span></th><th><span>怎么改</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>E0382</span></td><td><span>borrow of moved value</span></td><td><span>值被赋给别的变量或传进函数，原变量已失效</span></td><td><span>用 <code>&amp;s</code> 借用、<code>.clone()</code> 或调整所有权</span></td></tr>
+          <tr><td><span>E0499</span></td><td><span>cannot borrow as mutable more than once</span></td><td><span>同时存在两个 <code>&amp;mut</code></span></td><td><span>让前一个借用先结束（提前用完、加花括号）</span></td></tr>
+          <tr><td><span>E0502</span></td><td><span>cannot borrow as mutable because it is also borrowed as immutable</span></td><td><span>一边读一边改</span></td><td><span>先读完再改，或先 <code>collect()</code> 出结果的副本</span></td></tr>
+          <tr><td><span>E0308</span></td><td><span>mismatched types</span></td><td><span>类型不匹配，最常见是多写/漏写分号</span></td><td><span>看 <code>expected … found …</code>，顺着改用 <code>as</code> 或调整返回值</span></td></tr>
+          <tr><td><span>E0425</span></td><td><span>cannot find value</span></td><td><span>变量名拼错、作用域外使用、忘了 <code>let</code></span></td><td><span>检查拼写和 <code>{}</code> 范围</span></td></tr>
+          <tr><td><span>E0433</span></td><td><span>failed to resolve: use of undeclared crate or module</span></td><td><span>模块没 <code>mod</code>、依赖没写进 Cargo.toml</span></td><td><span>补 <code>mod xxx;</code> 或 <code>cargo add 包名</code></span></td></tr>
+          <tr><td><span>E0599</span></td><td><span>no method named … found</span></td><td><span>方法不存在、类型不对、忘了 <code>use</code> 对应 Trait</span></td><td><span>查文档确认类型，补 <code>use</code></span></td></tr>
+          <tr><td><span>E0277</span></td><td><span>the trait bound … is not satisfied</span></td><td><span>类型缺少要求的 Trait（如排序要 <code>Ord</code>）</span></td><td><span>给类型 <code>#[derive(PartialOrd, Ord)]</code> 或换写法</span></td></tr>
+          <tr><td><span>E0106</span></td><td><span>missing lifetime specifier</span></td><td><span>函数返回引用但编译器无法推断来源</span></td><td><span>加 <code>&lt;'a&gt;</code> 标注，或干脆返回 <code>String</code></span></td></tr>
+          <tr><td><span>E0507</span></td><td><span>cannot move out of borrowed content</span></td><td><span>从 <code>&amp;T</code> 里想拿走字段</span></td><td><span>用 <code>.clone()</code>、<code>std::mem::take</code>，或改成传所有权</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>调试工具箱</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>手段</span></th><th><span>用法</span></th><th><span>适合什么</span></th></tr></thead>
+        <tbody>
+          <tr><td><span><code>dbg!</code></span></td><td><span><code>dbg!(&amp;v);</code></span></td><td><span>打印变量名 + 值 + 行号，还会原样返回，可以直接塞进表达式</span></td></tr>
+          <tr><td><span><code>{:#?}</code></span></td><td><span><code>println!("{:#?}", s);</code></span></td><td><span>多行美化打印结构体，比一行挤在一起好读</span></td></tr>
+          <tr><td><span><code>RUST_BACKTRACE=1</code></span></td><td><span>PowerShell：<code>$env:RUST_BACKTRACE=1</code> 后再运行</span></td><td><span>panic 时打印完整调用栈</span></td></tr>
+          <tr><td><span><code>rustc --explain</code></span></td><td><span><code>rustc --explain E0382</code></span></td><td><span>离线看官方对错误码的完整讲解和示例</span></td></tr>
+          <tr><td><span><code>cargo clippy</code></span></td><td><span><code>cargo clippy</code></span></td><td><span>能编译过但写得别扭的代码，它会告诉你更好写法</span></td></tr>
+          <tr><td><span>二分注释法</span></td><td><span>把一半代码注释掉再编译</span></td><td><span>报错太多、不知道从哪改起时，先让程序跑起来</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="key">
+        <p><b>一个高效习惯：</b>不要一次写 100 行再编译。写完一个函数就 <code>cargo check</code>，错误信息永远只有几条，改起来 30 秒。攒一堆错误再改，你会怀疑人生。</p>
+      </div>
+
+      <div class="note">
+        <p><b>求助模板：</b>提问时给出三样东西——① 完整的报错（含错误码，别只截图最后一行）；② 出错的函数源码；③ 你期望它做什么。有这三样，别人（或 AI）通常能一次给出正确修法。</p>
+      </div>
+    </section>
+
+    <!-- ============ 18 ============ -->
+    <section class="ch c6" id="ch18">
+      <div class="ch-head"><span class="ch-no">18</span><h2 class="sec">学习路线、练习与速查</h2></div>
+      <p class="sec-note">四周计划 + 19 道练习 + 常用写法备查</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 720 190" role="img" aria-label="四周学习路线">
+          <line x1="60" y1="96" x2="660" y2="96" stroke="#f7dfec" stroke-width="2"/>
+          <g>
+            <circle cx="110" cy="96" r="9" fill="#ff2e93"/>
+            <text x="110" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#a3164f">第 1 周</text>
+            <text x="110" y="132" text-anchor="middle" font-size="10.5" fill="#7b8290">语法与工具链</text>
+            <text x="110" y="150" text-anchor="middle" font-size="10.5" fill="#7b8290">跑通 10 个小程序</text>
+          </g>
+          <g>
+            <circle cx="270" cy="96" r="9" fill="#ff2e93"/>
+            <text x="270" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#a3164f">第 2 周</text>
+            <text x="270" y="132" text-anchor="middle" font-size="10.5" fill="#7b8290">所有权与借用</text>
+            <text x="270" y="150" text-anchor="middle" font-size="10.5" fill="#7b8290">读得懂 E0382/E0502</text>
+          </g>
+          <g>
+            <circle cx="430" cy="96" r="9" fill="#ff2e93"/>
+            <text x="430" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#a3164f">第 3 周</text>
+            <text x="430" y="132" text-anchor="middle" font-size="10.5" fill="#7b8290">结构体 / 枚举 / Trait</text>
+            <text x="430" y="150" text-anchor="middle" font-size="10.5" fill="#7b8290">写 200 行以上项目</text>
+          </g>
+          <g>
+            <circle cx="600" cy="96" r="9" fill="#0e7490"/>
+            <text x="600" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#0e7490">第 4 周</text>
+            <text x="600" y="132" text-anchor="middle" font-size="10.5" fill="#7b8290">项目实战与测试</text>
+            <text x="600" y="150" text-anchor="middle" font-size="10.5" fill="#7b8290">交出一个完整 CLI</text>
+          </g>
+          <text x="60" y="30" font-size="11.5" fill="#3d434e">每天 1.5 小时，四周足够从零到能写小工具</text>
+        </svg>
+        <figcaption>图 18-1　四周学习路线：前两周打地基，后两周做东西</figcaption>
+      </figure>
+
+      <h3>四周计划表</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>周次</span></th><th><span>读哪些章</span></th><th><span>动手做什么</span></th><th><span>过关标准</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>第 1 周</span></td><td><span>01–08</span></td><td><span>把本课件所有示例自己敲一遍，再改改输出</span></td><td><span>能独立写猜数字、九九乘法表、成绩统计</span></td></tr>
+          <tr><td><span>第 2 周</span></td><td><span>09–10</span></td><td><span>故意写出 move 和双重借用错误，再自己改对</span></td><td><span>看到 E0382 / E0502 能 30 秒内改对</span></td></tr>
+          <tr><td><span>第 3 周</span></td><td><span>11–15</span></td><td><span>把第 16 章项目照着写一遍，不看源码</span></td><td><span>能新增一个 <code>delete</code> 命令</span></td></tr>
+          <tr><td><span>第 4 周</span></td><td><span>16–18</span></td><td><span>自选题目做一个小 CLI（记账、单词本、文件批量改名）</span></td><td><span>能 <code>cargo build --release</code> 出可执行文件</span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>练习题（从易到难）</h3>
+      <p><strong>热身（对应第 5–8 章）</strong></p>
+      <ol>
+        <li>打印 1 到 100，遇到 3 的倍数输出 Fizz、5 的倍数输出 Buzz、15 的倍数输出 FizzBuzz。</li>
+        <li>写 <code>fn is_prime(n: u32) -&gt; bool</code>，输出 100 以内所有质数。</li>
+        <li>用元组返回一个数组的最大值和它的下标。</li>
+        <li>用 <code>loop</code> 实现“输入数字，累加到超过 100 就停止并输出次数”。</li>
+      </ol>
+      <p><strong>进阶（对应第 9–13 章）</strong></p>
+      <ol start="5">
+        <li>写 <code>fn longest_word(s: &amp;str) -&gt; &amp;str</code>，返回句子中最长的单词（提示：需要生命周期）。</li>
+        <li>定义 <code>struct Book { title: String, price: f64, stock: u32 }</code>，实现 <code>total_value()</code> 和“按价格排序”的函数。</li>
+        <li>用 <code>HashMap&lt;String, Vec&lt;f64&gt;&gt;</code> 统计每个学生的所有成绩，输出平均分。</li>
+        <li>实现 <code>fn parse_scores(s: &amp;str) -&gt; Result&lt;Vec&lt;i32&gt;, String&gt;</code>，输入 <code>"90,85,x"</code> 时返回错误信息而不是崩溃。</li>
+        <li>给定一个 <code>Vec&lt;i32&gt;</code>，用迭代器一行求出所有偶数的平方和。</li>
+      </ol>
+      <p><strong>挑战（对应第 14–16 章）</strong></p>
+      <ol start="10">
+        <li>给第 16 章项目加 <code>delete</code>、<code>search 关键词</code> 两个命令。</li>
+        <li>定义 <code>enum Command { Add(String), Done(u32), List }</code>，把命令行解析改成返回 <code>Result&lt;Command, String&gt;</code>。</li>
+        <li>用 <code>thread</code> + <code>mpsc</code> 把“读文件—统计词频”拆成两个线程，主线程负责合并结果。</li>
+        <li>为 <code>TaskStore</code> 写 3 个单元测试（<code>#[cfg(test)] mod tests</code>），用 <code>cargo test</code> 跑通。</li>
+      </ol>
+
+      <h3>常用写法速查</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th><span>想做的事</span></th><th><span>写法</span></th></tr></thead>
+        <tbody>
+          <tr><td><span>打印并换行 / 不换行</span></td><td><span><code>println!("{x}")</code> / <code>print!("{x}")</code></span></td></tr>
+          <tr><td><span>读一行用户输入</span></td><td><span><code>let mut s = String::new(); io::stdin().read_line(&amp;mut s)?;</code></span></td></tr>
+          <tr><td><span>字符串转数字</span></td><td><span><code>"42".parse::&lt;i32&gt;()?</code>（返回 <code>Result</code>）</span></td></tr>
+          <tr><td><span>数字转字符串</span></td><td><span><code>n.to_string()</code> / <code>format!("{n}")</code></span></td></tr>
+          <tr><td><span>读整个文件</span></td><td><span><code>let s = fs::read_to_string("a.txt")?;</code></span></td></tr>
+          <tr><td><span>写文件</span></td><td><span><code>fs::write("a.txt", "内容")?;</code></span></td></tr>
+          <tr><td><span>按行遍历文件</span></td><td><span><code>for line in s.lines() { … }</code></span></td></tr>
+          <tr><td><span>命令行参数</span></td><td><span><code>let args: Vec&lt;String&gt; = env::args().skip(1).collect();</code></span></td></tr>
+          <tr><td><span>遍历并改元素</span></td><td><span><code>for x in v.iter_mut() { *x *= 2; }</code></span></td></tr>
+          <tr><td><span>安全取下标</span></td><td><span><code>v.get(i).copied().unwrap_or(0)</code></span></td></tr>
+          <tr><td><span>提前退出程序</span></td><td><span><code>std::process::exit(1);</code></span></td></tr>
+          <tr><td><span>断言（测试里）</span></td><td><span><code>assert_eq!(add(1, 2), 3);</code></span></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>继续学下去的资源</h3>
+      <ul>
+        <li><strong>《Rust 程序设计语言》</strong>（The Book，官方免费中文版）：系统全面，第 4 章讲所有权，第 10 章讲生命周期，值得反复读。</li>
+        <li><strong>Rust by Example</strong>：以可运行示例为主，适合照着改。</li>
+        <li><strong>rustlings</strong>：官方练习仓库，几十个小练习，编译器会一步步引导你改对，配本课件食用最佳。</li>
+        <li><strong>标准库文档</strong>：查 <code>Vec</code>、<code>String</code>、<code>Iterator</code> 的方法，比任何教程都准。</li>
+      </ul>
+
+      <div class="key">
+        <p><b>最后一句建议：</b>Rust 不是“看懂”就会的语言，是“写出来”才会的语言。从今天起，把想写的小工具都用 Rust 重写一遍——哪怕只有 30 行。写满 500 行，你就不会再怕借用检查器了。</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>本课件共 18 章、20 个可运行示例，全部代码在 Windows + rustc 1.100.0 (2026-11-09) 环境下实测编译运行，文中输出均为真实结果。页面为单文件 HTML，可离线打开。</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  // ---- 代码复制 ----
+  document.querySelectorAll('figure.codeblock').forEach(function (fig) {
+    var btn = fig.querySelector('button.copy');
+    var code = fig.querySelector('code');
+    if (!btn || !code) return;
+    btn.addEventListener('click', function () {
+      var text = code.innerText;
+      var ok = function () {
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = '复制'; }, 1200);
+      };
+      var fallback = function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); ok(); } catch (e) {}
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(ok, fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+
+  // ---- 阅读进度 ----
+  var prog = document.getElementById('progress');
+  var ticking = false;
+  function paint() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    prog.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    ticking = false;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(paint); }
+  }, { passive: true });
+  paint();
+
+  // ---- 侧栏高亮 ----
+  var links = Array.prototype.slice.call(document.querySelectorAll('aside a'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section.ch'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var id = '#' + entry.target.id;
+        links.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === id);
+        });
+      });
+    }, { rootMargin: '-80px 0px -65% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
